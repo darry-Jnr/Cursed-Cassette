@@ -1,13 +1,6 @@
 /* ═══════════════════════════════════════════
    TapeShelf — left panel, tapes horizontal 2-per-row
    ═══════════════════════════════════════════ */
-
-.tape-shelf {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
 /* ── HEADER ── */
 .tape-shelf__header {
   font-family: 'VT323', monospace;
@@ -15,10 +8,24 @@
   color: rgba(255, 107, 0, 0.6);
   letter-spacing: 3px;
   text-align: center;
-  padding: 0 0 8px;
+  padding: 0 0 6px;
 }
 
-/* ── CABINET (the whole bookshelf unit) ── */
+/* ── OUTER FRAME — top cap and base ── */
+.tape-shelf {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: linear-gradient(180deg, #1a1208 0%, #120e06 100%);
+  border: 2px solid #2a1e0a;
+  border-radius: 6px;
+  padding: 10px 10px 14px;
+  box-shadow:
+    4px 0 12px rgba(0,0,0,0.5),
+    -2px 0 8px rgba(0,0,0,0.3),
+    0 12px 40px rgba(0,0,0,0.7),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+}
 .tape-shelf__cabinet {
   display: flex;
   flex-direction: column;
@@ -30,6 +37,38 @@
     inset 2px 0 6px rgba(0,0,0,0.5),
     inset -2px 0 6px rgba(0,0,0,0.5),
     0 8px 32px rgba(0,0,0,0.6);
+  /* Side walls via outline trick */
+  position: relative;
+}
+
+/* Left wall */
+.tape-shelf__cabinet::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 8px;
+  background: linear-gradient(90deg,
+    #1a1208 0%,
+    #120e06 60%,
+    rgba(0,0,0,0) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Right wall */
+.tape-shelf__cabinet::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 8px;
+  background: linear-gradient(270deg,
+    #0a0906 0%,
+    #080704 60%,
+    rgba(0,0,0,0) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* ── SHELF PLANK ── */
