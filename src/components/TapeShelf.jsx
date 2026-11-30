@@ -90,6 +90,20 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
           <div className="tape-shelf__plank-top" />
           <div className="tape-shelf__plank-face" />
         </div>
+
+        {/* Empty bottom row — decorative realism */}
+        <div className="tape-shelf__row">
+          <div className="tape-shelf__row-tapes tape-shelf__row-tapes--empty">
+            <div className="tape-shelf__empty-slot-decoration" />
+            <div className="tape-shelf__empty-slot-decoration" />
+          </div>
+        </div>
+
+        {/* Final closing plank */}
+        <div className="tape-shelf__plank">
+          <div className="tape-shelf__plank-top" />
+          <div className="tape-shelf__plank-face" />
+        </div>
       </div>
 
     </div>
