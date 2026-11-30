@@ -1,0 +1,497 @@
+/* ═══════════════════════════════════════════
+   CassetteDeck — pseudo-3D player unit
+   ═══════════════════════════════════════════ */
+
+.cassette-deck {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  transform: perspective(1000px) rotateX(3deg);
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+}
+
+/* ── 3D FACES ── */
+.cassette-deck__top-face {
+  position: absolute;
+  top: -16px;
+  left: 8px;
+  right: -8px;
+  height: 16px;
+  background: linear-gradient(90deg, #2a2a2a 0%, #3a3a3a 50%, #252525 100%);
+  transform: rotateX(-45deg);
+  transform-origin: bottom center;
+  border-radius: 3px 3px 0 0;
+}
+
+.cassette-deck__left-face {
+  position: absolute;
+  top: 0;
+  left: -12px;
+  width: 12px;
+  bottom: 0;
+  background: linear-gradient(180deg, #1a1a1a 0%, #111 100%);
+  border-radius: 3px 0 0 3px;
+  transform: rotateY(45deg);
+  transform-origin: right center;
+}
+
+/* ── BODY ── */
+.cassette-deck__body {
+  background: linear-gradient(
+    180deg,
+    #2a2a2e 0%,
+    #1e1e22 40%,
+    #18181c 100%
+  );
+  border-radius: 6px;
+  border: 1px solid #3a3a3e;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Brushed metal texture */
+.cassette-deck__body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255,255,255,0.012) 0px,
+    rgba(255,255,255,0.012) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── BRAND STRIP ── */
+.cassette-deck__brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 16px;
+  background: linear-gradient(90deg, #111 0%, #1a1a1e 100%);
+  border-bottom: 1px solid #333;
+  position: relative;
+  z-index: 1;
+}
+
+.cassette-deck__brand-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  color: #ff6b00;
+  letter-spacing: 4px;
+}
+
+.cassette-deck__model {
+  font-family: 'VT323', monospace;
+  font-size: 11px;
+  color: #444;
+  letter-spacing: 2px;
+}
+
+/* ── MAIN PANEL ── */
+.cassette-deck__panel {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 14px 16px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── VU SECTION ── */
+.cassette-deck__vu-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-right: 14px;
+  border-right: 1px solid #333;
+  min-width: 56px;
+}
+
+.cassette-deck__vu-label {
+  font-family: 'VT323', monospace;
+  font-size: 10px;
+  color: #555;
+  letter-spacing: 2px;
+}
+
+/* ── WINDOW SECTION ── */
+.cassette-deck__window-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px;
+}
+
+/* LCD display */
+.cassette-deck__lcd {
+  background: #0a1a0a;
+  border: 1px solid #1a3a1a;
+  border-radius: 3px;
+  height: 22px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+}
+
+.cassette-deck__lcd::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(57,255,20,0.03) 0px,
+    rgba(57,255,20,0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cassette-deck__lcd-text {
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  color: #39ff14;
+  white-space: nowrap;
+  line-height: 22px;
+  padding-left: 8px;
+  transition: transform 0.05s linear;
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.6);
+  position: relative;
+  z-index: 2;
+}
+
+/* Tape window */
+.cassette-deck__tape-window {
+  position: relative;
+  background: #050508;
+  border: 2px solid #333;
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow:
+    inset 0 4px 12px rgba(0,0,0,0.8),
+    inset 0 0 2px rgba(255,255,255,0.03);
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Make the cassette fill the window naturally */
+.cassette-deck__tape-window .cassette-tape {
+  width: 100%;
+  max-width: 100%;
+  transform: perspective(600px) rotateX(2deg) rotateY(0deg);
+  pointer-events: none;
+  cursor: default;
+}
+
+.cassette-deck__tape-window--empty {
+  border-style: dashed;
+  border-color: #2a2a2a;
+}
+
+.cassette-deck__empty-slot {
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: #333;
+  letter-spacing: 3px;
+  animation: emptyBlink 2s step-end infinite;
+}
+
+@keyframes emptyBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+/* Window corner screws */
+.cassette-deck__window-screw {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  border: 1px solid #444;
+}
+.cassette-deck__window-screw::before,
+.cassette-deck__window-screw::after {
+  content: '';
+  position: absolute;
+  background: #3a3a3a;
+  border-radius: 1px;
+}
+/* Phillips cross */
+.cassette-deck__window-screw::before {
+  width: 4px; height: 1px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.cassette-deck__window-screw::after {
+  width: 1px; height: 4px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.cassette-deck__window-screw--tl { top: 4px;  left: 4px;  }
+.cassette-deck__window-screw--tr { top: 4px;  right: 4px; }
+.cassette-deck__window-screw--bl { bottom: 4px; left: 4px;  }
+.cassette-deck__window-screw--br { bottom: 4px; right: 4px; }
+
+/* Track info row */
+.cassette-deck__track-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cassette-deck__side-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 11px;
+  color: #fff;
+  background: #ff6b00;
+  padding: 1px 6px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+.cassette-deck__track-name {
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  color: #aaa;
+  letter-spacing: 1px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* LED indicator */
+.cassette-deck__led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a0a0a;
+  border: 1px solid #440000;
+  flex-shrink: 0;
+  transition: background 0.1s, box-shadow 0.1s;
+}
+
+.cassette-deck__led--on {
+  background: #ff2200;
+  box-shadow: 0 0 6px #ff4400, 0 0 12px rgba(255, 68, 0, 0.4);
+}
+
+/* Progress bar */
+.cassette-deck__progress-bar {
+  position: relative;
+  height: 10px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.cassette-deck__progress-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  background: linear-gradient(90deg, #ff6b00 0%, #ffaa00 100%);
+  transition: width 0.3s linear;
+  box-shadow: 0 0 6px rgba(255, 107, 0, 0.5);
+}
+
+.cassette-deck__progress-marks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1px;
+  pointer-events: none;
+}
+
+.cassette-deck__progress-mark {
+  width: 1px;
+  height: 4px;
+  background: rgba(0,0,0,0.4);
+}
+
+/* ── RIGHT SECTION ── */
+.cassette-deck__right-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 14px;
+  border-left: 1px solid #333;
+  min-width: 72px;
+}
+
+/* Haunted toggle */
+.cassette-deck__haunted-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 4px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.cassette-deck__haunted-toggle:hover {
+  border-color: #555;
+  background: #1a1a1a;
+}
+
+.cassette-deck__haunted-toggle--on {
+  background: #0a1a0a;
+  border-color: #39ff14;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+}
+
+.cassette-deck__haunted-icon {
+  font-size: 20px;
+  line-height: 1;
+  filter: grayscale(1);
+  transition: filter 0.2s;
+}
+
+.cassette-deck__haunted-toggle--on .cassette-deck__haunted-icon {
+  filter: grayscale(0);
+  animation: ghostFloat 1.5s ease-in-out infinite;
+}
+
+@keyframes ghostFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-3px); }
+}
+
+.cassette-deck__haunted-label {
+  font-family: 'VT323', monospace;
+  font-size: 11px;
+  color: #555;
+  letter-spacing: 1px;
+}
+
+.cassette-deck__haunted-toggle--on .cassette-deck__haunted-label {
+  color: #39ff14;
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.6);
+}
+
+/* Eject button */
+.cassette-deck__eject-btn {
+  width: 100%;
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-bottom: 3px solid #222;
+  border-radius: 3px;
+  color: #888;
+  font-family: 'VT323', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.cassette-deck__eject-btn:hover:not(:disabled) {
+  color: #ccc;
+  border-color: #666;
+  background: #222;
+}
+
+.cassette-deck__eject-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+.cassette-deck__eject-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ── FEET ── */
+.cassette-deck__feet {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+  margin-top: 2px;
+}
+
+.cassette-deck__foot {
+  width: 24px;
+  height: 8px;
+  background: #111;
+  border-radius: 0 0 4px 4px;
+  border: 1px solid #2a2a2a;
+  border-top: none;
+}
+
+/* ── VU METER ── */
+.vu-meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 48px;
+  width: 48px;
+}
+
+.vu-meter__bar {
+  flex: 1;
+  height: calc(var(--bar-height) * 48px);
+  background: linear-gradient(
+    180deg,
+    #ff2200 0%,
+    #ff6b00 40%,
+    #39ff14 100%
+  );
+  border-radius: 1px 1px 0 0;
+  transition: height 0.1s ease;
+  min-height: 2px;
+}
+
+.vu-meter__bar--peak {
+  background: linear-gradient(180deg, #ff0000 0%, #ff2200 100%);
+  box-shadow: 0 0 4px rgba(255, 0, 0, 0.6);
+}
+
+/* ── HAUNTED MODE ── */
+.cassette-deck--haunted {
+  animation: deckHauntedFlicker 4s ease-in-out infinite;
+}
+
+@keyframes deckHauntedFlicker {
+  0%, 95%, 100% { filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8)); }
+  96%            { filter: drop-shadow(0 20px 40px rgba(57, 255, 20, 0.3)) brightness(1.05); }
+  97%            { filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8)); }
+  98%            { filter: drop-shadow(0 20px 40px rgba(57, 255, 20, 0.2)) brightness(1.03); }
+}
+
+.cassette-deck--haunted .cassette-deck__lcd {
+  border-color: #39ff14;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.6), 0 0 8px rgba(57, 255, 20, 0.2);
+}
+
+.cassette-deck--haunted .cassette-deck__progress-fill {
+  background: linear-gradient(90deg, #39ff14 0%, #00ff88 100%);
+  box-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+}
+
+.cassette-deck--haunted .cassette-deck__side-badge {
+  background: #39ff14;
+  color: #000;
+}

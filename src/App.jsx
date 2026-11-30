@@ -1,0 +1,48 @@
+import TapeShelf from './components/TapeShelf'
+import CassetteDeck from './components/CassetteDeck'
+import { useAudioEngine } from './hooks/useAudioEngine'
+import { TAPES } from './data/tapes'
+import './App.css'
+
+function App() {
+  const engine = useAudioEngine()
+
+  return (
+    <div className={`app-root ${engine.isHaunted ? 'haunted' : ''}`}>
+      <header className="app-header">
+        <h1 className="app-title">CURSED CASSETTE</h1>
+        <p className="app-subtitle">▶ haunted mixtapes from beyond the grave</p>
+      </header>
+
+      <main className="app-main">
+        <TapeShelf
+          tapes={TAPES}
+          loadedTapeId={engine.loadedTape?.id ?? null}
+          onTapeSelect={engine.loadTape}
+        />
+
+        <CassetteDeck
+          tape={engine.loadedTape}
+          isPlaying={engine.isPlaying}
+          isHaunted={engine.isHaunted}
+          progress={engine.progress}
+          side={engine.side}
+          currentTrackIndex={engine.currentTrackIndex}
+          onPlay={engine.play}
+          onPause={engine.pause}
+          onStop={engine.stop}
+          onRewind={engine.rewind}
+          onFastForward={engine.fastForward}
+          onFlipSide={engine.flipSide}
+          onEject={engine.eject}
+          onHauntedToggle={engine.toggleHaunted}
+        />
+      </main>
+
+      {/* CRT scanline overlay */}
+      <div className="crt-overlay" aria-hidden="true" />
+    </div>
+  )
+}
+
+export default App

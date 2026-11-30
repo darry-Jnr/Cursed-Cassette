@@ -1,0 +1,166 @@
+/* ═══════════════════════════════════════════
+   DeckControls — chunky mechanical buttons
+   ═══════════════════════════════════════════ */
+
+.deck-controls {
+  padding: 10px 16px 14px;
+  border-top: 1px solid #2a2a2a;
+  background: linear-gradient(180deg, #161618 0%, #111113 100%);
+  position: relative;
+  z-index: 1;
+}
+
+.deck-controls__row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* ── BASE BUTTON ── */
+.deck-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 0;
+  min-width: 68px;
+  background: linear-gradient(180deg, #2e2e32 0%, #242428 100%);
+  border: 1px solid #444;
+  border-bottom: 4px solid #111;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #aaa;
+  position: relative;
+  transition: color 0.1s ease;
+
+  /* 3D raised look */
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.5),
+    inset 0 1px rgba(255,255,255,0.06);
+}
+
+/* Top highlight edge */
+.deck-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 2px; right: 2px;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px 4px 0 0;
+}
+
+.deck-btn__icon {
+  font-size: 18px;
+  line-height: 1;
+  display: block;
+}
+
+.deck-btn__label {
+  font-family: 'VT323', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+/* ── HOVER ── */
+.deck-btn:hover:not(.deck-btn--disabled) {
+  color: #fff;
+  background: linear-gradient(180deg, #383840 0%, #2e2e36 100%);
+  border-color: #666;
+}
+
+/* ── ACTIVE (pressed) — mechanical feel ── */
+.deck-btn:active:not(.deck-btn--disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+  box-shadow:
+    0 0px 2px rgba(0,0,0,0.5),
+    inset 0 2px 4px rgba(0,0,0,0.4);
+  background: linear-gradient(180deg, #1e1e22 0%, #2a2a2e 100%);
+}
+
+/* ── ACTIVE STATE (play/pause lit up) ── */
+.deck-btn--active {
+  color: #ff6b00;
+  border-color: #ff6b00;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.5),
+    inset 0 1px rgba(255,255,255,0.06),
+    0 0 8px rgba(255, 107, 0, 0.2);
+}
+
+.deck-btn--active .deck-btn__icon,
+.deck-btn--active .deck-btn__label {
+  text-shadow: 0 0 8px rgba(255, 107, 0, 0.8);
+}
+
+/* ── DISABLED ── */
+.deck-btn--disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ── INDIVIDUAL BUTTON SIZING ── */
+.deck-btn--play {
+  min-width: 80px;
+  background: linear-gradient(180deg, #2a2e2a 0%, #1e221e 100%);
+  border-color: #3a4a3a;
+}
+
+.deck-btn--play:hover:not(.deck-btn--disabled) {
+  border-color: #39ff14;
+  color: #39ff14;
+}
+
+.deck-btn--play.deck-btn--active {
+  color: #39ff14;
+  border-color: #39ff14;
+  box-shadow:
+    0 2px 4px rgba(0,0,0,0.5),
+    inset 0 1px rgba(255,255,255,0.06),
+    0 0 10px rgba(57, 255, 20, 0.25);
+}
+
+.deck-btn--stop {
+  min-width: 60px;
+}
+
+.deck-btn--flip {
+  min-width: 60px;
+  color: #9b59b6;
+  border-color: #3a2a4a;
+}
+
+.deck-btn--flip:hover:not(.deck-btn--disabled) {
+  color: #c77dff;
+  border-color: #6a3a8a;
+}
+
+/* ── RUBBER STRIP ── */
+.deck-controls__rubber-strip {
+  margin-top: 10px;
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    #0a0a0a 0px,
+    #0a0a0a 8px,
+    #111 8px,
+    #111 12px
+  );
+  border-radius: 3px;
+  opacity: 0.7;
+}
+
+/* ── HAUNTED MODE ── */
+.deck-controls--haunted .deck-btn--active {
+  color: #39ff14;
+  border-color: #39ff14;
+  animation: btnHauntedPulse 1s ease-in-out infinite;
+}
+
+@keyframes btnHauntedPulse {
+  0%, 100% { box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 0 8px rgba(57,255,20,0.2); }
+  50%       { box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 0 16px rgba(57,255,20,0.5); }
+}

@@ -1,0 +1,61 @@
+/* CassetteTape component styles */
+
+.cassette-tape {
+  display: inline-block;
+  cursor: pointer;
+  width: 100%;
+  max-width: 300px;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.25s ease;
+  transform: perspective(600px) rotateX(8deg) rotateY(-6deg);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.7));
+}
+
+.cassette-tape:hover {
+  transform: perspective(600px) rotateX(4deg) rotateY(-2deg) translateY(-6px);
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.8));
+}
+
+.cassette-tape:active {
+  transform: perspective(600px) rotateX(2deg) rotateY(0deg) translateY(-2px);
+}
+
+/* When sitting in the deck — flattened, no shelf tilt */
+.cassette-tape--loaded {
+  transform: perspective(600px) rotateX(2deg) rotateY(0deg);
+  cursor: default;
+  pointer-events: none;
+}
+
+.cassette-tape__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Reel spin animations */
+@keyframes spinCW {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes spinCCW {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-360deg); }
+}
+
+/* Haunted mode: jitter on the cassette */
+.haunted .cassette-tape--loaded {
+  animation: cassetteJitter 0.15s infinite;
+  filter: drop-shadow(0 0 12px rgba(57, 255, 20, 0.5));
+}
+
+@keyframes cassetteJitter {
+  0%   { transform: perspective(600px) rotateX(2deg) rotateY(0deg) skewX(0deg); }
+  25%  { transform: perspective(600px) rotateX(2.5deg) rotateY(0.3deg) skewX(0.4deg); }
+  50%  { transform: perspective(600px) rotateX(1.8deg) rotateY(-0.2deg) skewX(-0.3deg); }
+  75%  { transform: perspective(600px) rotateX(2.2deg) rotateY(0.1deg) skewX(0.2deg); }
+  100% { transform: perspective(600px) rotateX(2deg) rotateY(0deg) skewX(0deg); }
+}

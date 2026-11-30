@@ -1,0 +1,134 @@
+/* ═══════════════════════════════════════════
+   App root — global layout and atmosphere
+   ═══════════════════════════════════════════ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0a0a0f;
+  color: #ccc;
+  font-family: 'VT323', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── APP ROOT ── */
+.app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 20px 60px;
+  gap: 36px;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,107,0,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(100,0,200,0.04) 0%, transparent 60%),
+    #0a0a0f;
+}
+
+/* Haunted root — green tint over everything */
+.app-root.haunted {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(57,255,20,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(0,100,20,0.04) 0%, transparent 60%),
+    #060a06;
+  transition: background 0.6s ease;
+}
+
+/* ── HEADER ── */
+.app-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(36px, 6vw, 64px);
+  color: #ff6b00;
+  letter-spacing: 8px;
+  text-shadow:
+    0 0 20px rgba(255, 107, 0, 0.5),
+    0 0 60px rgba(255, 107, 0, 0.2);
+  line-height: 1;
+}
+
+.haunted .app-title {
+  color: #39ff14;
+  text-shadow:
+    0 0 20px rgba(57, 255, 20, 0.6),
+    0 0 60px rgba(57, 255, 20, 0.3);
+  animation: titleFlicker 6s ease-in-out infinite;
+}
+
+@keyframes titleFlicker {
+  0%, 92%, 94%, 96%, 100% { opacity: 1; }
+  93%, 95%                 { opacity: 0.6; }
+}
+
+.app-subtitle {
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: #555;
+  letter-spacing: 3px;
+}
+
+.haunted .app-subtitle {
+  color: #39ff14;
+  opacity: 0.6;
+}
+
+/* ── MAIN LAYOUT ── */
+.app-main {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  align-items: center;
+}
+
+/* ── CRT SCANLINE OVERLAY ── */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.0) 0px,
+    rgba(0, 0, 0, 0.0) 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+}
+
+/* Vignette on the CRT overlay */
+.crt-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 60%,
+    rgba(0, 0, 0, 0.5) 100%
+  );
+}
+
+/* Haunted mode: stronger scanlines + green tint */
+.haunted .crt-overlay {
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.0) 0px,
+    rgba(0, 0, 0, 0.0) 2px,
+    rgba(0, 20, 0, 0.12) 2px,
+    rgba(0, 20, 0, 0.12) 4px
+  );
+}
