@@ -2,9 +2,6 @@ import { useState } from 'react';
 import CassetteTape from './CassetteTape';
 import './TapeShelf.css';
 
-// TapeShelf — left panel, tapes laid flat horizontal, 2 per row.
-// Click a tape to load it into the deck on the right.
-
 export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
   const [pickingUp, setPickingUp] = useState(null);
 
@@ -14,10 +11,9 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
     setTimeout(() => {
       setPickingUp(null);
       onTapeSelect(tape);
-    }, 500);
+    }, 450);
   }
 
-  // Split into rows of 2
   const rows = [];
   for (let i = 0; i < tapes.length; i += 2) {
     rows.push(tapes.slice(i, i + 2));
@@ -25,22 +21,16 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
 
   return (
     <div className="tape-shelf" aria-label="Cassette tape shelf">
-
-      <div className="tape-shelf__header">
-        <span>▼ SELECT A TAPE</span>
-      </div>
+      <div className="tape-shelf__header">▼ SELECT A TAPE</div>
 
       <div className="tape-shelf__cabinet">
         {rows.map((row, rowIdx) => (
           <div key={rowIdx} className="tape-shelf__row">
-
-            {/* Shelf plank above each row */}
             <div className="tape-shelf__plank">
               <div className="tape-shelf__plank-top" />
               <div className="tape-shelf__plank-face" />
             </div>
 
-            {/* Two tapes side by side */}
             <div className="tape-shelf__row-tapes">
               {row.map((tape, colIdx) => {
                 const isLoaded    = tape.id === loadedTapeId;
@@ -54,7 +44,10 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
                       isLoaded    ? 'tape-slot--loaded'     : '',
                       isPickingUp ? 'tape-slot--picking-up' : '',
                     ].join(' ')}
-                    style={{ '--slot-index': rowIdx * 2 + colIdx }}
+                    style={{
+                      '--slot-index': rowIdx * 2 + colIdx,
+                      '--slot-accent': tape.colors.labelAccent,
+                    }}
                     onClick={() => handleTapeClick(tape)}
                     role="button"
                     tabIndex={isLoaded ? -1 : 0}
@@ -69,7 +62,6 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
                       progress={0}
                       side="A"
                     />
-
                     {isLoaded && (
                       <div className="tape-slot__loaded-badge">▶ IN DECK</div>
                     )}
@@ -77,7 +69,6 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
                 );
               })}
 
-              {/* Pad last row if odd number of tapes */}
               {row.length === 1 && (
                 <div className="tape-slot tape-slot--empty" aria-hidden="true" />
               )}
@@ -91,7 +82,7 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
           <div className="tape-shelf__plank-face" />
         </div>
 
-        {/* Empty bottom row — decorative realism */}
+        {/* Empty decorative bottom row */}
         <div className="tape-shelf__row">
           <div className="tape-shelf__row-tapes tape-shelf__row-tapes--empty">
             <div className="tape-shelf__empty-slot-decoration" />
@@ -99,13 +90,12 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
           </div>
         </div>
 
-        {/* Final closing plank */}
+        {/* Final plank */}
         <div className="tape-shelf__plank">
           <div className="tape-shelf__plank-top" />
           <div className="tape-shelf__plank-face" />
         </div>
       </div>
-
     </div>
   );
 }

@@ -1,48 +1,50 @@
 /* ═══════════════════════════════════════════
-   CassetteDeck — large immersive player unit
+   CassetteDeck — immersive vintage hardware
    ═══════════════════════════════════════════ */
 
 .cassette-deck {
   position: relative;
   width: 100%;
-  max-width: 100%;
-  overflow: hidden;
-  transform: perspective(1400px) rotateX(2deg);
+  min-width: 0;
+  transform: perspective(1400px) rotateX(1.5deg);
   transform-style: preserve-3d;
-  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,0.85));
+  /* Tape accent tint (set by App.jsx via CSS var) */
+  --tape-accent: #ff6b00;
 }
 
-/* ── 3D FACES ── */
+/* ── 3D DEPTH FACES ── */
 .cassette-deck__top-face {
   position: absolute;
-  top: -18px;
-  left: 10px;
-  right: -10px;
-  height: 18px;
-  background: linear-gradient(90deg, #2e2e2e 0%, #3e3e3e 50%, #282828 100%);
+  top: -14px; left: 8px; right: -8px;
+  height: 14px;
+  background: linear-gradient(90deg, #2e2e2e 0%, #3a3a3a 50%, #262626 100%);
   transform: rotateX(-45deg);
   transform-origin: bottom center;
-  border-radius: 4px 4px 0 0;
-  box-shadow: 0 -4px 10px rgba(0,0,0,0.4);
+  border-radius: 3px 3px 0 0;
 }
 
 .cassette-deck__left-face {
   position: absolute;
-  top: 0; left: -14px; bottom: 0;
-  width: 14px;
+  top: 0; left: -12px; bottom: 0; width: 12px;
   background: linear-gradient(180deg, #1c1c1c 0%, #111 100%);
-  border-radius: 4px 0 0 4px;
+  border-radius: 3px 0 0 3px;
   transform: rotateY(45deg);
   transform-origin: right center;
 }
 
 /* ── BODY ── */
 .cassette-deck__body {
-  background: linear-gradient(180deg, #2c2c30 0%, #202024 35%, #1a1a1e 100%);
-  border-radius: 8px;
-  border: 1px solid #3e3e44;
+  background: linear-gradient(180deg, #2a2a2e 0%, #1e1e22 40%, #18181c 100%);
+  border-radius: 6px;
+  border: 1px solid #3a3a3e;
   overflow: hidden;
   position: relative;
+  min-width: 0;
+  /* Tape accent tint on border */
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--tape-accent-rgb, 255,107,0), 0.08),
+    0 0 0 0 transparent;
 }
 
 /* Brushed metal texture */
@@ -64,168 +66,127 @@
 /* ── BRAND STRIP ── */
 .cassette-deck__brand {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: clamp(6px, 1vh, 10px) clamp(16px, 2vw, 28px);
-  background: linear-gradient(90deg, #0e0e0e 0%, #181818 100%);
-  border-bottom: 1px solid #2e2e2e;
+  gap: 12px;
+  padding: 8px clamp(14px, 1.8vw, 24px);
+  background: linear-gradient(90deg, #0c0c0c 0%, #161616 100%);
+  border-bottom: 1px solid #2a2a2a;
   position: relative;
   z-index: 1;
+  min-width: 0;
 }
 
 .cassette-deck__brand-name {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(14px, 1.4vw, 20px);
+  font-size: clamp(13px, 1.3vw, 18px);
   color: #ff6b00;
-  letter-spacing: clamp(4px, 0.5vw, 8px);
+  letter-spacing: clamp(3px, 0.4vw, 7px);
+  flex-shrink: 0;
 }
 
 .cassette-deck__model {
   font-family: 'VT323', monospace;
-  font-size: clamp(11px, 1vw, 15px);
-  color: #3a3a3a;
-  letter-spacing: 3px;
+  font-size: clamp(10px, 0.9vw, 13px);
+  color: #333;
+  letter-spacing: 2px;
+  flex: 1;
+  min-width: 0;
 }
 
-/* ── POWER BUTTON ── */
+/* ── POWER BUTTON — rectangular metal, top-right ── */
+.cassette-deck__power-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
 .cassette-deck__power-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: clamp(32px, 3vw, 46px);
-  height: clamp(32px, 3vw, 46px);
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #2a2a2a, #111);
-  border: 2px solid #333;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  background: linear-gradient(180deg, #2e2e2e 0%, #1e1e1e 100%);
+  border: 1px solid #444;
+  border-bottom: 3px solid #0a0a0a;
+  border-radius: 3px;
   cursor: pointer;
-  position: relative;
-  transition: all 0.2s ease;
+  color: #888;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(11px, 1vw, 14px);
+  letter-spacing: 2px;
+  transition: all 0.1s ease;
   box-shadow:
-    0 2px 6px rgba(0,0,0,0.6),
     inset 0 1px rgba(255,255,255,0.08),
-    0 0 0 3px #0e0e0e,
-    0 0 0 4px #2a2a2a;
+    0 2px 4px rgba(0,0,0,0.5);
   flex-shrink: 0;
 }
 
 .cassette-deck__power-btn:hover {
-  border-color: #555;
-  background: radial-gradient(circle at 40% 35%, #333, #1a1a1a);
+  background: linear-gradient(180deg, #383838 0%, #282828 100%);
+  border-color: #666;
+  color: #aaa;
 }
 
 .cassette-deck__power-btn:active {
-  transform: scale(0.93);
-  box-shadow:
-    0 1px 3px rgba(0,0,0,0.6),
-    inset 0 2px 4px rgba(0,0,0,0.5),
-    0 0 0 3px #0e0e0e,
-    0 0 0 4px #2a2a2a;
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
 }
 
-/* OFF state — amber standby ring */
-.cassette-deck__power-btn:not(.cassette-deck__power-btn--on):not(.cassette-deck__power-btn--booting) {
-  border-color: #554400;
-  color: #885500;
-  box-shadow:
-    0 2px 6px rgba(0,0,0,0.6),
-    inset 0 1px rgba(255,255,255,0.05),
-    0 0 0 3px #0e0e0e,
-    0 0 0 4px #332200,
-    0 0 10px rgba(180,100,0,0.2);
+/* Power LED dot */
+.cassette-deck__power-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2a1a0a;
+  border: 1px solid #3a2a1a;
+  flex-shrink: 0;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* BOOTING state — amber pulse */
-.cassette-deck__power-btn--booting {
-  border-color: #886600;
-  color: #ffaa00;
-  animation: powerBooting 0.6s ease-in-out infinite;
-  box-shadow:
-    0 2px 6px rgba(0,0,0,0.6),
-    inset 0 1px rgba(255,255,255,0.08),
-    0 0 0 3px #0e0e0e,
-    0 0 0 4px #442200,
-    0 0 16px rgba(255,160,0,0.4);
+/* OFF — amber standby */
+.cassette-deck__power-btn:not(.cassette-deck__power-btn--on):not(.cassette-deck__power-btn--booting)
+  .cassette-deck__power-led {
+  background: #554400;
+  box-shadow: 0 0 5px rgba(180,100,0,0.5);
+  animation: ledAmberPulse 2s ease-in-out infinite;
 }
 
-@keyframes powerBooting {
-  0%, 100% { box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 1px rgba(255,255,255,0.08), 0 0 0 3px #0e0e0e, 0 0 0 4px #442200, 0 0 16px rgba(255,160,0,0.3); }
-  50%       { box-shadow: 0 2px 6px rgba(0,0,0,0.6), inset 0 1px rgba(255,255,255,0.08), 0 0 0 3px #0e0e0e, 0 0 0 4px #553300, 0 0 28px rgba(255,160,0,0.6); }
+@keyframes ledAmberPulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(180,100,0,0.4); }
+  50%       { box-shadow: 0 0 10px rgba(220,140,0,0.7); }
 }
 
-/* ON state — green ring */
+/* BOOTING — amber fast pulse */
+.cassette-deck__power-btn--booting .cassette-deck__power-led {
+  background: #cc8800;
+  animation: ledBootPulse 0.4s ease-in-out infinite;
+}
+
+@keyframes ledBootPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(220,140,0,0.5); opacity: 1; }
+  50%       { box-shadow: 0 0 14px rgba(255,180,0,0.9); opacity: 0.7; }
+}
+
+/* ON — green */
+.cassette-deck__power-btn--on .cassette-deck__power-led {
+  background: #39ff14;
+  box-shadow: 0 0 8px rgba(57,255,20,0.7), 0 0 16px rgba(57,255,20,0.3);
+}
+
 .cassette-deck__power-btn--on {
-  border-color: #1a6a1a;
-  color: #39ff14;
-  box-shadow:
-    0 2px 6px rgba(0,0,0,0.6),
-    inset 0 1px rgba(255,255,255,0.08),
-    0 0 0 3px #0e0e0e,
-    0 0 0 4px #0a2a0a,
-    0 0 14px rgba(57,255,20,0.35);
-}
-
-.cassette-deck__power-icon {
-  width: 55%;
-  height: 55%;
+  color: #ccc;
+  border-color: #3a4a3a;
 }
 
 /* ── PANEL OFF STATE ── */
 .cassette-deck__panel--off {
-  opacity: 0.35;
+  opacity: 0.3;
   pointer-events: none;
-  filter: saturate(0.1) brightness(0.6);
-  transition: opacity 0.4s ease, filter 0.4s ease;
-}
-
-/* ── POWER OVERLAY on tape window ── */
-.cassette-deck__power-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  z-index: 5;
-}
-
-.cassette-deck__power-overlay-text {
-  font-family: 'VT323', monospace;
-  font-size: clamp(14px, 1.6vw, 22px);
-  color: #333;
-  letter-spacing: 5px;
-  animation: powerOffBlink 3s step-end infinite;
-}
-
-@keyframes powerOffBlink {
-  0%, 80%, 100% { opacity: 1; }
-  85%            { opacity: 0; }
-}
-
-/* ── LCD BOOT STATE ── */
-.cassette-deck__lcd--booting {
-  border-color: #554400 !important;
-  box-shadow: inset 0 1px 6px rgba(0,0,0,0.7), 0 0 12px rgba(255,160,0,0.2) !important;
-}
-
-.cassette-deck__lcd-text--boot {
-  color: #ffaa00 !important;
-  text-shadow: 0 0 8px rgba(255,160,0,0.8) !important;
-  animation: bootTextFlicker 0.3s ease-in-out;
-}
-
-@keyframes bootTextFlicker {
-  0%   { opacity: 0; }
-  30%  { opacity: 1; }
-  60%  { opacity: 0.7; }
-  100% { opacity: 1; }
-}
-
-.cassette-deck__lcd-text--off {
-  color: #1a1a1a !important;
-  text-shadow: none !important;
-  letter-spacing: 8px;
-  padding-left: 40%;
+  filter: saturate(0.1) brightness(0.5);
+  transition: opacity 0.5s ease, filter 0.5s ease;
 }
 
 /* ── MAIN PANEL ── */
@@ -233,28 +194,31 @@
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  padding: clamp(14px, 2vh, 24px) clamp(16px, 2vw, 28px);
+  padding: clamp(12px, 1.8vh, 20px) clamp(14px, 1.8vw, 24px);
   gap: 0;
   position: relative;
   z-index: 1;
+  min-width: 0;
+  transition: opacity 0.5s ease, filter 0.5s ease;
 }
 
-/* ── VU SECTION ── */
+/* ── VU METER SECTION ── */
 .cassette-deck__vu-section {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
-  padding-right: clamp(12px, 1.5vw, 22px);
-  border-right: 1px solid #2e2e2e;
-  min-width: clamp(52px, 6vw, 80px);
+  gap: 5px;
+  padding-right: clamp(10px, 1.4vw, 20px);
+  border-right: 1px solid #2a2a2a;
+  flex-shrink: 0;
+  width: clamp(50px, 5.5vw, 76px);
 }
 
 .cassette-deck__vu-label {
   font-family: 'VT323', monospace;
-  font-size: clamp(10px, 0.9vw, 13px);
-  color: #444;
+  font-size: clamp(9px, 0.8vw, 12px);
+  color: #3a3a3a;
   letter-spacing: 2px;
 }
 
@@ -263,34 +227,32 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.2vh, 16px);
-  padding: 0 clamp(14px, 1.8vw, 24px);
+  gap: clamp(7px, 1vh, 12px);
+  padding: 0 clamp(12px, 1.5vw, 20px);
+  min-width: 0;  /* prevents overflow */
+}
+
+/* ── LCD ── */
+.cassette-deck__lcd {
+  background: #071207;
+  border: 1px solid #122012;
+  border-radius: 3px;
+  height: clamp(24px, 2.8vh, 34px);
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 1px 6px rgba(0,0,0,0.8), 0 0 10px rgba(57,255,20,0.05);
   min-width: 0;
 }
 
-/* LCD display */
-.cassette-deck__lcd {
-  background: #081408;
-  border: 1px solid #163016;
-  border-radius: 4px;
-  height: clamp(26px, 3vh, 36px);
-  overflow: hidden;
-  position: relative;
-  box-shadow:
-    inset 0 1px 6px rgba(0,0,0,0.7),
-    0 0 12px rgba(57,255,20,0.06);
-}
-
+/* Scanlines on LCD */
 .cassette-deck__lcd::before {
   content: '';
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(
     180deg,
-    rgba(57,255,20,0.04) 0px,
-    rgba(57,255,20,0.04) 1px,
-    transparent 1px,
-    transparent 3px
+    rgba(57,255,20,0.04) 0px, rgba(57,255,20,0.04) 1px,
+    transparent 1px, transparent 3px
   );
   z-index: 1;
   pointer-events: none;
@@ -298,154 +260,243 @@
 
 .cassette-deck__lcd-text {
   font-family: 'VT323', monospace;
-  font-size: clamp(14px, 1.6vw, 20px);
+  font-size: clamp(13px, 1.5vw, 19px);
   color: #39ff14;
   white-space: nowrap;
-  line-height: clamp(26px, 3vh, 36px);
+  line-height: clamp(24px, 2.8vh, 34px);
   padding-left: 10px;
   transition: transform 0.05s linear;
-  text-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
+  text-shadow: 0 0 8px rgba(57,255,20,0.7);
   position: relative;
   z-index: 2;
+  /* Tape accent tint on LCD when tape loaded */
+  animation: lcdFlicker 12s ease-in-out infinite;
+}
+
+@keyframes lcdFlicker {
+  0%, 95%, 100% { opacity: 1; }
+  96% { opacity: 0.7; }
+  97% { opacity: 1; }
+  98% { opacity: 0.85; }
+}
+
+.cassette-deck__lcd-text--boot {
+  color: #cc8800 !important;
+  text-shadow: 0 0 8px rgba(200,120,0,0.8) !important;
+  animation: bootTextFlicker 0.35s ease-in-out;
+}
+
+@keyframes bootTextFlicker {
+  0%  { opacity: 0; }
+  40% { opacity: 1; }
+  65% { opacity: 0.6; }
+  100%{ opacity: 1; }
+}
+
+.cassette-deck__lcd-text--off {
+  color: #111 !important;
+  text-shadow: none !important;
+  letter-spacing: 10px;
+  padding-left: 38%;
+}
+
+.cassette-deck__lcd--booting {
+  border-color: #443300 !important;
+  box-shadow: inset 0 1px 6px rgba(0,0,0,0.8), 0 0 12px rgba(200,120,0,0.2) !important;
 }
 
 /* ── TAPE WINDOW ── */
 .cassette-deck__tape-window {
   position: relative;
-  background: #040406;
-  border: 2px solid #2e2e2e;
-  border-radius: 8px;
-  padding: clamp(10px, 1.5vh, 20px) clamp(12px, 1.5vw, 24px);
+  background: #030305;
+  border: 2px solid #2a2a2a;
+  border-radius: 6px;
+  padding: clamp(8px, 1.2vh, 16px) clamp(10px, 1.2vw, 18px);
   box-shadow:
-    inset 0 6px 20px rgba(0,0,0,0.9),
-    inset 0 0 3px rgba(255,255,255,0.02),
-    0 2px 0 rgba(255,255,255,0.03);
+    inset 0 4px 16px rgba(0,0,0,0.95),
+    inset 0 0 2px rgba(255,255,255,0.02);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  min-width: 0;
+  /* Accent glow when tape inserted */
+  transition: box-shadow 0.4s ease;
+}
+
+.cassette-deck__tape-window--accent {
+  box-shadow:
+    inset 0 4px 16px rgba(0,0,0,0.95),
+    0 0 20px rgba(var(--tape-accent-rgb, 255,107,0), 0.1);
 }
 
 /* Cassette inside the window */
 .cassette-deck__tape-window .cassette-tape {
   width: 100%;
-  max-width: clamp(220px, 28vw, 420px);
+  max-width: clamp(240px, 30vw, 480px);
   transform: perspective(800px) rotateX(2deg) rotateY(0deg) !important;
   pointer-events: none;
   cursor: default;
   filter: none !important;
+  transition: max-width 0.3s ease;
 }
 
 .cassette-deck__tape-window--empty {
   border-style: dashed;
-  border-color: #222;
-  min-height: clamp(120px, 16vh, 220px);
+  border-color: #1e1e1e;
+  min-height: clamp(100px, 14vh, 180px);
 }
 
 .cassette-deck__empty-slot {
   font-family: 'VT323', monospace;
-  font-size: clamp(14px, 1.6vw, 22px);
+  font-size: clamp(13px, 1.4vw, 18px);
   color: #2a2a2a;
   letter-spacing: 4px;
-  animation: emptyBlink 2s step-end infinite;
+  animation: emptyBlink 2.5s step-end infinite;
 }
 
 @keyframes emptyBlink {
   0%, 100% { opacity: 1; }
-  50%       { opacity: 0.15; }
+  50%       { opacity: 0.1; }
+}
+
+/* Power-off overlay */
+.cassette-deck__power-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  z-index: 5;
+}
+
+.cassette-deck__power-overlay-text {
+  font-family: 'VT323', monospace;
+  font-size: clamp(12px, 1.3vw, 18px);
+  color: #2a2a2a;
+  letter-spacing: 6px;
+  animation: powerOffBlink 4s step-end infinite;
+}
+
+@keyframes powerOffBlink {
+  0%, 75%, 100% { opacity: 1; }
+  80%            { opacity: 0; }
 }
 
 /* Window corner screws */
 .cassette-deck__window-screw {
   position: absolute;
-  width: clamp(8px, 0.8vw, 12px);
-  height: clamp(8px, 0.8vw, 12px);
+  width: 9px; height: 9px;
   border-radius: 50%;
-  background: #222;
-  border: 1px solid #3a3a3a;
+  background: #1e1e1e;
+  border: 1px solid #333;
 }
 .cassette-deck__window-screw::before,
 .cassette-deck__window-screw::after {
   content: '';
   position: absolute;
-  background: #333;
-  border-radius: 1px;
+  background: #2e2e2e;
 }
 .cassette-deck__window-screw::before {
   width: 55%; height: 1.5px;
   top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
 }
 .cassette-deck__window-screw::after {
   width: 1.5px; height: 55%;
   top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
 }
-.cassette-deck__window-screw--tl { top: 6px;  left: 6px;  }
-.cassette-deck__window-screw--tr { top: 6px;  right: 6px; }
-.cassette-deck__window-screw--bl { bottom: 6px; left: 6px;  }
-.cassette-deck__window-screw--br { bottom: 6px; right: 6px; }
+.cassette-deck__window-screw--tl { top: 5px;  left: 5px;  }
+.cassette-deck__window-screw--tr { top: 5px;  right: 5px; }
+.cassette-deck__window-screw--bl { bottom: 5px; left: 5px;  }
+.cassette-deck__window-screw--br { bottom: 5px; right: 5px; }
 
-/* ── TRACK INFO ── */
+/* ── TRACK INFO ROW ── */
 .cassette-deck__track-info {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1vw, 14px);
+  gap: clamp(6px, 0.8vw, 12px);
+  min-width: 0;
 }
 
 .cassette-deck__side-badge {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(11px, 1vw, 15px);
-  color: #fff;
-  background: #ff6b00;
-  padding: 2px clamp(6px, 0.6vw, 10px);
+  font-size: clamp(10px, 0.9vw, 13px);
+  color: #000;
+  background: var(--tape-accent, #ff6b00);
+  padding: 1px clamp(5px, 0.5vw, 8px);
   border-radius: 2px;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
   flex-shrink: 0;
+  transition: background 0.4s ease;
 }
 
 .cassette-deck__track-name {
   font-family: 'VT323', monospace;
-  font-size: clamp(14px, 1.4vw, 20px);
-  color: #999;
+  font-size: clamp(13px, 1.3vw, 18px);
+  color: #888;
   letter-spacing: 1px;
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cassette-deck__led {
-  width: clamp(8px, 0.7vw, 12px);
-  height: clamp(8px, 0.7vw, 12px);
+  width: clamp(7px, 0.6vw, 10px);
+  height: clamp(7px, 0.6vw, 10px);
   border-radius: 50%;
-  background: #2a0a0a;
-  border: 1px solid #440000;
+  background: #200a0a;
+  border: 1px solid #3a0000;
   flex-shrink: 0;
   transition: background 0.1s, box-shadow 0.1s;
 }
 
 .cassette-deck__led--on {
   background: #ff2200;
-  box-shadow: 0 0 8px #ff4400, 0 0 16px rgba(255,68,0,0.5);
+  box-shadow: 0 0 7px #ff4400, 0 0 14px rgba(255,68,0,0.4);
 }
 
-/* ── PROGRESS BAR ── */
+/* ── PROGRESS + COUNTER ── */
+.cassette-deck__progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 12px);
+  min-width: 0;
+}
+
+.cassette-deck__counter {
+  font-family: 'VT323', monospace;
+  font-size: clamp(13px, 1.3vw, 17px);
+  color: #39ff14;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+  min-width: 3.8em;
+  text-align: right;
+  text-shadow: 0 0 6px rgba(57,255,20,0.5);
+}
+
 .cassette-deck__progress-bar {
   position: relative;
-  height: clamp(10px, 1.2vh, 16px);
+  flex: 1;
+  height: clamp(10px, 1.2vh, 15px);
   background: #0e0e0e;
-  border: 1px solid #2e2e2e;
-  border-radius: 3px;
+  border: 1px solid #2a2a2a;
+  border-radius: 2px;
   overflow: hidden;
+  min-width: 0;
 }
 
 .cassette-deck__progress-fill {
   position: absolute;
   top: 0; left: 0; bottom: 0;
-  background: linear-gradient(90deg, #cc5500 0%, #ff8800 60%, #ffaa00 100%);
+  background: linear-gradient(90deg, #cc5500 0%, #ff7700 60%, #ffaa00 100%);
   transition: width 0.3s linear;
-  box-shadow: 0 0 8px rgba(255,107,0,0.6);
+  box-shadow: 0 0 8px rgba(255,107,0,0.5);
 }
 
 .cassette-deck__progress-marks {
@@ -470,10 +521,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(8px, 1vh, 16px);
-  padding-left: clamp(12px, 1.5vw, 22px);
-  border-left: 1px solid #2e2e2e;
-  min-width: clamp(72px, 7vw, 110px);
+  gap: clamp(6px, 1vh, 12px);
+  padding-left: clamp(10px, 1.3vw, 18px);
+  border-left: 1px solid #2a2a2a;
+  flex-shrink: 0;
+  width: clamp(68px, 7vw, 100px);
 }
 
 /* Haunted toggle */
@@ -481,86 +533,85 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: #0e0e0e;
-  border: 1px solid #2e2e2e;
-  border-radius: 6px;
-  padding: clamp(8px, 1vh, 14px) clamp(8px, 0.8vw, 14px);
+  border: 1px solid #2a2a2a;
+  border-radius: 5px;
+  padding: clamp(6px, 0.9vh, 12px) clamp(6px, 0.6vw, 10px);
   cursor: pointer;
   transition: all 0.2s ease;
   width: 100%;
 }
 
-.cassette-deck__haunted-toggle:hover {
-  border-color: #555;
-  background: #161616;
+.cassette-deck__haunted-toggle:hover:not(:disabled) {
+  border-color: #444;
+  background: #141414;
 }
 
 .cassette-deck__haunted-toggle--on {
   background: #061006;
   border-color: #39ff14;
-  box-shadow: 0 0 14px rgba(57,255,20,0.3);
+  box-shadow: 0 0 12px rgba(57,255,20,0.25);
 }
 
 .cassette-deck__haunted-icon {
-  font-size: clamp(20px, 2.2vw, 32px);
+  font-size: clamp(18px, 2vw, 28px);
   line-height: 1;
   filter: grayscale(1);
-  transition: filter 0.2s;
+  transition: filter 0.3s;
 }
 
 .cassette-deck__haunted-toggle--on .cassette-deck__haunted-icon {
-  filter: grayscale(0);
-  animation: ghostFloat 1.5s ease-in-out infinite;
+  filter: none;
+  animation: ghostFloat 1.8s ease-in-out infinite;
 }
 
 @keyframes ghostFloat {
   0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-4px); }
+  50%       { transform: translateY(-3px); }
 }
 
 .cassette-deck__haunted-label {
   font-family: 'VT323', monospace;
-  font-size: clamp(10px, 0.9vw, 13px);
-  color: #444;
-  letter-spacing: 2px;
+  font-size: clamp(9px, 0.85vw, 12px);
+  color: #3a3a3a;
+  letter-spacing: 1px;
 }
 
 .cassette-deck__haunted-toggle--on .cassette-deck__haunted-label {
   color: #39ff14;
-  text-shadow: 0 0 8px rgba(57,255,20,0.6);
+  text-shadow: 0 0 6px rgba(57,255,20,0.6);
 }
 
-/* Eject button */
 .cassette-deck__eject-btn {
   width: 100%;
-  background: #161616;
+  background: linear-gradient(180deg, #1e1e1e 0%, #161616 100%);
   border: 1px solid #3a3a3a;
-  border-bottom: 4px solid #0a0a0a;
-  border-radius: 4px;
+  border-bottom: 3px solid #0a0a0a;
+  border-radius: 3px;
   color: #666;
   font-family: 'VT323', monospace;
-  font-size: clamp(12px, 1.1vw, 16px);
-  letter-spacing: 2px;
-  padding: clamp(6px, 0.8vh, 10px) 4px;
+  font-size: clamp(11px, 1vw, 14px);
+  letter-spacing: 1px;
+  padding: clamp(5px, 0.7vh, 9px) 4px;
   cursor: pointer;
   transition: all 0.1s ease;
-  box-shadow: inset 0 1px rgba(255,255,255,0.04);
+  box-shadow: inset 0 1px rgba(255,255,255,0.05);
 }
 
 .cassette-deck__eject-btn:hover:not(:disabled) {
-  color: #bbb;
-  border-color: #666;
-  background: #1e1e1e;
+  color: #aaa;
+  border-color: #555;
+  background: linear-gradient(180deg, #282828 0%, #1e1e1e 100%);
 }
 
 .cassette-deck__eject-btn:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(2px);
   border-bottom-width: 1px;
 }
 
 .cassette-deck__eject-btn:disabled {
-  opacity: 0.25;
+  opacity: 0.2;
   cursor: not-allowed;
 }
 
@@ -568,16 +619,16 @@
 .cassette-deck__feet {
   display: flex;
   justify-content: space-between;
-  padding: 0 clamp(16px, 2vw, 32px);
+  padding: 0 clamp(16px, 2vw, 28px);
   margin-top: 3px;
 }
 
 .cassette-deck__foot {
-  width: clamp(20px, 2.5vw, 36px);
-  height: clamp(8px, 0.8vh, 12px);
+  width: clamp(18px, 2vw, 30px);
+  height: clamp(7px, 0.8vh, 11px);
   background: #0e0e0e;
-  border-radius: 0 0 5px 5px;
-  border: 1px solid #222;
+  border-radius: 0 0 4px 4px;
+  border: 1px solid #1e1e1e;
   border-top: none;
 }
 
@@ -586,19 +637,20 @@
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  height: clamp(48px, 7vh, 90px);
-  width: clamp(48px, 5vw, 72px);
+  height: clamp(44px, 6.5vh, 80px);
+  width: 100%;
 }
 
 .vu-meter__bar {
   flex: 1;
-  height: calc(var(--bar-height) * 100%);
+  height: calc(var(--bar-height, 0.05) * 100%);
   background: linear-gradient(
     180deg,
-    #ff1a00 0%,
-    #ff6b00 35%,
-    #ffaa00 65%,
-    #39ff14 100%
+    #ff1a00  0%,
+    #ff5500  25%,
+    #ff8800  50%,
+    #ffcc00  70%,
+    #39ff14  100%
   );
   border-radius: 2px 2px 0 0;
   transition: height 0.08s ease;
@@ -606,24 +658,24 @@
 }
 
 .vu-meter__bar--peak {
-  background: linear-gradient(180deg, #ff0000 0%, #ff2200 100%);
-  box-shadow: 0 0 6px rgba(255,0,0,0.7);
+  background: #ff0000;
+  box-shadow: 0 0 6px rgba(255,0,0,0.8);
 }
 
 /* ── HAUNTED MODE ── */
 .cassette-deck--haunted {
-  animation: deckHauntedFlicker 4s ease-in-out infinite;
+  animation: deckHauntedFlicker 5s ease-in-out infinite;
 }
 
 @keyframes deckHauntedFlicker {
-  0%, 94%, 100% { filter: drop-shadow(0 24px 48px rgba(0,0,0,0.85)); }
-  95%            { filter: drop-shadow(0 24px 48px rgba(57,255,20,0.3)) brightness(1.04); }
-  97%            { filter: drop-shadow(0 24px 48px rgba(57,255,20,0.15)) brightness(1.02); }
+  0%, 93%, 100% { filter: drop-shadow(0 20px 40px rgba(0,0,0,0.85)); }
+  94%  { filter: drop-shadow(0 20px 40px rgba(57,255,20,0.25)) brightness(1.04); }
+  96%  { filter: drop-shadow(0 20px 40px rgba(57,255,20,0.15)) brightness(1.02); }
 }
 
 .cassette-deck--haunted .cassette-deck__lcd {
   border-color: #1a4a1a;
-  box-shadow: inset 0 1px 6px rgba(0,0,0,0.7), 0 0 12px rgba(57,255,20,0.2);
+  box-shadow: inset 0 1px 6px rgba(0,0,0,0.8), 0 0 14px rgba(57,255,20,0.2);
 }
 
 .cassette-deck--haunted .cassette-deck__progress-fill {
@@ -638,7 +690,14 @@
 
 /* ── TABLET ── */
 @media (max-width: 900px) {
-  .cassette-deck {
-    transform: none;
+  .cassette-deck { transform: none; }
+  .cassette-deck__panel { flex-wrap: wrap; }
+  .cassette-deck__right-section {
+    flex-direction: row;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #2a2a2a;
+    padding-left: 0;
+    padding-top: 10px;
   }
 }

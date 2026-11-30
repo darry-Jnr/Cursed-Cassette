@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════
-   App — global layout, immersive viewport fill
+   App — global layout and atmosphere
    ═══════════════════════════════════════════ */
 
 *, *::before, *::after {
@@ -21,13 +21,35 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(16px, 2vh, 28px) clamp(16px, 2vw, 40px) clamp(24px, 3vh, 48px);
-  gap: clamp(12px, 2vh, 24px);
+  padding: clamp(16px, 2vh, 28px) 24px clamp(24px, 3vh, 48px);
+  gap: clamp(10px, 1.5vh, 20px);
   position: relative;
   background:
     radial-gradient(ellipse at 30% 0%,  rgba(255,107,0,0.06) 0%, transparent 55%),
     radial-gradient(ellipse at 70% 100%, rgba(100,0,200,0.05) 0%, transparent 55%),
     #0a0a0f;
+  /* RGB glitch effect via pseudo */
+  overflow: hidden;
+}
+
+/* RGB glitch — fires every ~8s */
+.app-root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+  background: transparent;
+  animation: rgbGlitch 8s infinite;
+  animation-delay: 3s;
+}
+
+@keyframes rgbGlitch {
+  0%, 94%, 100% { opacity: 0; transform: none; }
+  95%  { opacity: 1; transform: translate(-2px, 0); background: rgba(255,0,0,0.04); }
+  96%  { opacity: 1; transform: translate(2px, 0);  background: rgba(0,0,255,0.04); }
+  97%  { opacity: 1; transform: translate(-1px,0);  background: rgba(0,255,0,0.03); }
+  98%  { opacity: 0; transform: none; background: transparent; }
 }
 
 .app-root.haunted {
@@ -36,6 +58,17 @@ body {
     radial-gradient(ellipse at 70% 100%, rgba(0,100,20,0.05) 0%, transparent 55%),
     #060a06;
   transition: background 0.6s ease;
+}
+
+/* ── CENTERED WRAPPER ── */
+.app-wrapper {
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.5vh, 20px);
+  flex: 1;
 }
 
 /* ── HEADER ── */
@@ -51,67 +84,88 @@ body {
 
 .app-title {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(36px, 5.5vw, 80px);
+  font-size: clamp(36px, 5vw, 72px);
   color: #ff6b00;
   letter-spacing: clamp(6px, 1vw, 14px);
   line-height: 1;
   text-shadow:
-    0 0 30px rgba(255, 107, 0, 0.55),
-    0 0 80px rgba(255, 107, 0, 0.2);
+    0 0 30px rgba(255,107,0,0.55),
+    0 0 80px rgba(255,107,0,0.2);
+  animation: titleFlicker 10s ease-in-out infinite;
+}
+
+@keyframes titleFlicker {
+  0%, 88%, 92%, 100% { opacity: 1; }
+  89%  { opacity: 0.85; }
+  90%  { opacity: 1; }
+  91%  { opacity: 0.9; }
 }
 
 .haunted .app-title {
   color: #39ff14;
   text-shadow:
-    0 0 30px rgba(57, 255, 20, 0.6),
-    0 0 80px rgba(57, 255, 20, 0.3);
-  animation: titleFlicker 6s ease-in-out infinite;
-}
-
-@keyframes titleFlicker {
-  0%, 92%, 94%, 96%, 100% { opacity: 1; }
-  93%, 95%                 { opacity: 0.55; }
+    0 0 30px rgba(57,255,20,0.6),
+    0 0 80px rgba(57,255,20,0.3);
 }
 
 .app-subtitle {
   font-family: 'VT323', monospace;
-  font-size: clamp(13px, 1.4vw, 18px);
-  color: #444;
+  font-size: clamp(13px, 1.2vw, 17px);
+  color: #666;
   letter-spacing: 4px;
 }
 
-.haunted .app-subtitle {
-  color: rgba(57, 255, 20, 0.5);
-}
+.haunted .app-subtitle { color: rgba(57,255,20,0.5); }
 
 /* ── MAIN TWO-COLUMN LAYOUT ── */
 .app-main {
   width: 100%;
-  max-width: min(1600px, 98vw);
-  flex: 1;
   display: grid;
-  grid-template-columns: clamp(220px, 25%, 380px) 1fr;
-  gap: clamp(12px, 1.5vw, 24px);
-  align-items: start;
-  overflow: hidden;
+  /* shelf ~26%, gap 20px, deck fills rest. min-width:0 prevents overflow */
+  grid-template-columns: clamp(220px, 26%, 360px) 1fr;
+  gap: 20px;
+  align-items: stretch;
+  min-width: 0;
 }
 
-/* Left panel — shelf */
+/* Left panel — shelf, sticky so it stays visible on scroll */
 .app-shelf-panel {
-  position: sticky;
-  top: clamp(16px, 2vh, 24px);
-  align-self: start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   margin-left: -10px;
 }
 
 /* Right panel — deck */
 .app-deck-panel {
+  min-width: 0;        /* KEY: prevents grid child overflow */
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  overflow: hidden;
 }
 
-/* ── CRT SCANLINE OVERLAY ── */
+/* ── FILM GRAIN OVERLAY ── */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 997;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  animation: grainShift 0.15s steps(1) infinite;
+}
+
+@keyframes grainShift {
+  0%   { background-position: 0 0; }
+  25%  { background-position: -50px -30px; }
+  50%  { background-position: 20px -60px; }
+  75%  { background-position: -40px 20px; }
+  100% { background-position: 10px -10px; }
+}
+
+/* ── CRT SCANLINES + VIGNETTE ── */
 .crt-overlay {
   position: fixed;
   inset: 0;
@@ -132,8 +186,8 @@ body {
   inset: 0;
   background: radial-gradient(
     ellipse at center,
-    transparent 50%,
-    rgba(0,0,0,0.55) 100%
+    transparent 45%,
+    rgba(0,0,0,0.6) 100%
   );
 }
 
@@ -151,20 +205,22 @@ body {
 @media (max-width: 900px) {
   .app-main {
     grid-template-columns: 1fr;
-    max-width: 640px;
+    max-width: 600px;
+    margin: 0 auto;
   }
-  .app-shelf-panel {
-    position: static;
-  }
+  .app-shelf-panel { margin-left: 0; }
 }
 
 /* ── MOBILE ── */
 @media (max-width: 600px) {
-  .app-title {
-    font-size: clamp(28px, 9vw, 48px);
-    letter-spacing: 4px;
-  }
-  .app-main {
-    gap: 12px;
+  .app-title { font-size: clamp(28px, 9vw, 48px); letter-spacing: 4px; }
+  .app-main  { gap: 12px; }
+}
+
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

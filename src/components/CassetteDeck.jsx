@@ -3,49 +3,42 @@ import CassetteTape from './CassetteTape';
 import DeckControls from './DeckControls';
 import './CassetteDeck.css';
 
-// Boot sequence messages shown on the LCD when powering on
 const BOOT_MESSAGES = [
   'CURSED ELECTRONICS CC-666',
   'INITIALIZING SYSTEMS...',
   'CHECKING TAPE DRIVE...',
-  'LOADING HAUNTED FIRMWARE...',
+  'LOADING HAUNTED FIRMWARE v6.6.6',
   'READY.',
 ];
 
-export default function CassetteDeck({
-  tape,
-  isPlaying,
-  isHaunted,
-  progress,
-  side,
-  currentTrackIndex,
-  onPlay,
-  onPause,
-  onStop,
-  onRewind,
-  onFastForward,
-  onFlipSide,
-  onEject,
-  onHauntedToggle,
-}) {
-  const [isPowered, setIsPowered]       = useState(false);
-  const [isBooting, setIsBooting]       = useState(false);
-  const [bootMessage, setBootMessage]   = useState('');
-  const [ledPulse, setLedPulse]         = useState(false);
-  const [scrollPos, setScrollPos]       = useState(0);
-  const bootTimerRef                    = useRef(null);
+// Format seconds as MM:SS
+function formatTime(seconds) {
+  const s = Math.floor(seconds);
+  const m = Math.floor(s / 60);
+  return `${String(m).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
+}
 
-  // ── Power on sequence ──
+export default function CassetteDeck({
+  tape, isPlaying, isHaunted, progress,
+  side, currentTrackIndex,
+  onPlay, onPause, onStop, onRewind, onFastForward, onFlipSide, onEject, onHauntedToggle,
+}) {
+  const [isPowered, setIsPowered]     = useState(false);
+  const [isBooting, setIsBooting]     = useState(false);
+  const [bootMessage, setBootMessage] = useState('');
+  const [ledPulse, setLedPulse]       = useState(false);
+  const [scrollPos, setScrollPos]     = useState(0);
+  const bootTimerRef                  = useRef(null);
+
+  // ── Power on/off ──
   const powerOn = useCallback(() => {
     if (isPowered || isBooting) return;
     setIsBooting(true);
     setBootMessage(BOOT_MESSAGES[0]);
-
     let step = 1;
     bootTimerRef.current = setInterval(() => {
       if (step < BOOT_MESSAGES.length) {
-        setBootMessage(BOOT_MESSAGES[step]);
-        step++;
+        setBootMessage(BOOT_MESSAGES[step++]);
       } else {
         clearInterval(bootTimerRef.current);
         setIsBooting(false);
@@ -55,11 +48,9 @@ export default function CassetteDeck({
     }, 420);
   }, [isPowered, isBooting]);
 
-  // ── Power off ──
   const powerOff = useCallback(() => {
     if (!isPowered) return;
     clearInterval(bootTimerRef.current);
-    // Stop audio if playing
     if (isPlaying) onPause?.();
     setIsPowered(false);
     setIsBooting(false);
@@ -67,85 +58,76 @@ export default function CassetteDeck({
     setScrollPos(0);
   }, [isPowered, isPlaying, onPause]);
 
-  const handlePowerToggle = () => {
-    if (isPowered)        powerOff();
-    else if (!isBooting)  powerOn();
-  };
-
   useEffect(() => () => clearInterval(bootTimerRef.current), []);
 
-  // ── LCD scroll ──
+  const powered = isPowered && !isBooting;
+
+  // ── Current track ──
   const currentTrack = tape
     ? (side === 'A' ? tape.sideA : tape.sideB)[currentTrackIndex ?? 0]
     : null;
 
+  // ── Counter ──
+  const elapsed = powered && currentTrack
+    ? progress * currentTrack.duration
+    : 0;
+
+  // ── LCD scroll ──
   const displayText = tape
     ? `${tape.title}  ·  SIDE ${side}  ·  ${currentTrack?.title ?? '---'}     `
     : '--- INSERT TAPE ---     ';
 
   useEffect(() => {
-    if (!isPowered || !tape) { setScrollPos(0); return; }
-    const interval = setInterval(() => {
+    if (!powered || !tape) { setScrollPos(0); return; }
+    const id = setInterval(() => {
       setScrollPos(p => (p + 1) % (displayText.length * 10));
     }, isHaunted ? 80 : 50);
-    return () => clearInterval(interval);
-  }, [isPowered, tape, displayText, isHaunted]);
+    return () => clearInterval(id);
+  }, [powered, tape, displayText, isHaunted]);
 
   // ── LED pulse ──
   useEffect(() => {
-    if (!isPlaying || !isPowered) { setLedPulse(false); return; }
-    const interval = setInterval(() => {
-      setLedPulse(p => !p);
-    }, isHaunted ? 300 : 500);
-    return () => clearInterval(interval);
-  }, [isPlaying, isPowered, isHaunted]);
-
-  const powered = isPowered && !isBooting;
+    if (!isPlaying || !powered) { setLedPulse(false); return; }
+    const id = setInterval(() => setLedPulse(p => !p), isHaunted ? 300 : 500);
+    return () => clearInterval(id);
+  }, [isPlaying, powered, isHaunted]);
 
   return (
     <div className={[
       'cassette-deck',
-      isHaunted           ? 'cassette-deck--haunted'  : '',
-      isPowered           ? 'cassette-deck--on'       : '',
-      isBooting           ? 'cassette-deck--booting'  : '',
+      isHaunted ? 'cassette-deck--haunted' : '',
+      isPowered ? 'cassette-deck--on'      : '',
+      isBooting ? 'cassette-deck--booting' : '',
     ].join(' ')}>
 
-      {/* ── 3D FACES ── */}
       <div className="cassette-deck__top-face" />
       <div className="cassette-deck__left-face" />
 
-      {/* ── BODY ── */}
       <div className="cassette-deck__body">
 
-        {/* Brand strip — power button lives here */}
+        {/* Brand strip with inline power button */}
         <div className="cassette-deck__brand">
           <span className="cassette-deck__brand-name">CURSED ELECTRONICS</span>
-
-          {/* Power button */}
-          <button
-            className={[
-              'cassette-deck__power-btn',
-              isPowered  ? 'cassette-deck__power-btn--on'      : '',
-              isBooting  ? 'cassette-deck__power-btn--booting' : '',
-            ].join(' ')}
-            onClick={handlePowerToggle}
-            aria-pressed={isPowered}
-            title={isPowered ? 'Power off' : 'Power on'}
-          >
-            <svg className="cassette-deck__power-icon" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 3v9M6.3 6.3A8 8 0 1 0 17.7 6.3"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-
           <span className="cassette-deck__model">MODEL CC-666</span>
+
+          <div className="cassette-deck__power-wrap">
+            <button
+              className={[
+                'cassette-deck__power-btn',
+                isPowered ? 'cassette-deck__power-btn--on'      : '',
+                isBooting ? 'cassette-deck__power-btn--booting' : '',
+              ].join(' ')}
+              onClick={isPowered ? powerOff : powerOn}
+              aria-pressed={isPowered}
+              title={isPowered ? 'Power off' : 'Power on'}
+            >
+              <span className="cassette-deck__power-led" />
+              POWER
+            </button>
+          </div>
         </div>
 
-        {/* Main panel — dimmed when off */}
+        {/* Main panel */}
         <div className={`cassette-deck__panel ${!isPowered && !isBooting ? 'cassette-deck__panel--off' : ''}`}>
 
           {/* VU meter */}
@@ -160,25 +142,22 @@ export default function CassetteDeck({
             {/* LCD */}
             <div className={`cassette-deck__lcd ${isBooting ? 'cassette-deck__lcd--booting' : ''}`}>
               {isBooting ? (
-                <div className="cassette-deck__lcd-text cassette-deck__lcd-text--boot">
-                  {bootMessage}
-                </div>
+                <div className="cassette-deck__lcd-text cassette-deck__lcd-text--boot">{bootMessage}</div>
               ) : powered ? (
-                <div
-                  className="cassette-deck__lcd-text"
-                  style={{ transform: `translateX(-${scrollPos}px)` }}
-                >
+                <div className="cassette-deck__lcd-text" style={{ transform: `translateX(-${scrollPos}px)` }}>
                   {displayText.repeat(3)}
                 </div>
               ) : (
-                <div className="cassette-deck__lcd-text cassette-deck__lcd-text--off">
-                  ■ ■ ■
-                </div>
+                <div className="cassette-deck__lcd-text cassette-deck__lcd-text--off">■ ■ ■</div>
               )}
             </div>
 
             {/* Tape window */}
-            <div className={`cassette-deck__tape-window ${!tape ? 'cassette-deck__tape-window--empty' : ''}`}>
+            <div className={[
+              'cassette-deck__tape-window',
+              !tape ? 'cassette-deck__tape-window--empty' : '',
+              tape  ? 'cassette-deck__tape-window--accent' : '',
+            ].join(' ')}>
               {tape ? (
                 <CassetteTape
                   tape={tape}
@@ -196,8 +175,6 @@ export default function CassetteDeck({
               <div className="cassette-deck__window-screw cassette-deck__window-screw--tr" />
               <div className="cassette-deck__window-screw cassette-deck__window-screw--bl" />
               <div className="cassette-deck__window-screw cassette-deck__window-screw--br" />
-
-              {/* Power-off overlay */}
               {!isPowered && !isBooting && (
                 <div className="cassette-deck__power-overlay">
                   <span className="cassette-deck__power-overlay-text">POWER OFF</span>
@@ -209,23 +186,26 @@ export default function CassetteDeck({
             <div className="cassette-deck__track-info">
               <span className="cassette-deck__side-badge">SIDE {powered ? side : '-'}</span>
               <span className="cassette-deck__track-name">
-                {powered
-                  ? (currentTrack?.title ?? (tape ? '---' : 'NO TAPE'))
-                  : '---'}
+                {powered ? (currentTrack?.title ?? (tape ? '---' : 'NO TAPE')) : '---'}
               </span>
               <span className={`cassette-deck__led ${ledPulse && powered ? 'cassette-deck__led--on' : ''}`} />
             </div>
 
-            {/* Progress bar */}
-            <div className="cassette-deck__progress-bar">
-              <div
-                className="cassette-deck__progress-fill"
-                style={{ width: powered ? `${progress * 100}%` : '0%' }}
-              />
-              <div className="cassette-deck__progress-marks">
-                {Array.from({ length: 11 }, (_, i) => (
-                  <span key={i} className="cassette-deck__progress-mark" />
-                ))}
+            {/* Progress + counter */}
+            <div className="cassette-deck__progress-wrap">
+              <span className="cassette-deck__counter">
+                {powered ? formatTime(elapsed) : '00:00'}
+              </span>
+              <div className="cassette-deck__progress-bar">
+                <div
+                  className="cassette-deck__progress-fill"
+                  style={{ width: powered ? `${progress * 100}%` : '0%' }}
+                />
+                <div className="cassette-deck__progress-marks">
+                  {Array.from({ length: 11 }, (_, i) => (
+                    <span key={i} className="cassette-deck__progress-mark" />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -236,20 +216,15 @@ export default function CassetteDeck({
               className={`cassette-deck__haunted-toggle ${isHaunted ? 'cassette-deck__haunted-toggle--on' : ''}`}
               onClick={powered ? onHauntedToggle : undefined}
               disabled={!powered}
-              aria-pressed={isHaunted}
-              title="Haunted Mode"
             >
               <span className="cassette-deck__haunted-icon">👻</span>
-              <span className="cassette-deck__haunted-label">
-                {isHaunted ? 'HAUNTED' : 'NORMAL'}
-              </span>
+              <span className="cassette-deck__haunted-label">{isHaunted ? 'HAUNTED' : 'NORMAL'}</span>
             </button>
 
             <button
               className="cassette-deck__eject-btn"
               onClick={powered ? onEject : undefined}
               disabled={!tape || !powered}
-              title="Eject tape"
             >
               ▲ EJECT
             </button>
@@ -269,19 +244,15 @@ export default function CassetteDeck({
           onFastForward={onFastForward}
           onFlipSide={onFlipSide}
         />
-
       </div>
 
-      {/* Feet */}
       <div className="cassette-deck__feet">
         {[0,1,2,3].map(i => <div key={i} className="cassette-deck__foot" />)}
       </div>
-
     </div>
   );
 }
 
-// ── VU METER ──
 function VUMeter({ isPlaying, isHaunted, isPowered }) {
   const [bars, setBars] = useState(Array(8).fill(0.05));
 
@@ -290,12 +261,12 @@ function VUMeter({ isPlaying, isHaunted, isPowered }) {
       setBars(Array(8).fill(isPowered ? 0.05 : 0));
       return;
     }
-    const interval = setInterval(() => {
+    const id = setInterval(() => {
       setBars(Array(8).fill(0).map(() =>
-        isHaunted ? Math.random() : 0.2 + Math.random() * 0.7
+        isHaunted ? Math.random() : 0.15 + Math.random() * 0.75
       ));
-    }, isHaunted ? 80 : 120);
-    return () => clearInterval(interval);
+    }, isHaunted ? 80 : 100);
+    return () => clearInterval(id);
   }, [isPlaying, isHaunted, isPowered]);
 
   return (
@@ -303,7 +274,7 @@ function VUMeter({ isPlaying, isHaunted, isPowered }) {
       {bars.map((h, i) => (
         <div
           key={i}
-          className={`vu-meter__bar ${h > 0.8 ? 'vu-meter__bar--peak' : ''}`}
+          className={`vu-meter__bar ${h > 0.85 ? 'vu-meter__bar--peak' : ''}`}
           style={{ '--bar-height': h }}
         />
       ))}
