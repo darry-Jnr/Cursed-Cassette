@@ -145,6 +145,14 @@
   opacity: 0.8;
 }
 
+/* ── POWERED OFF ── */
+.deck-controls--off {
+  opacity: 0.3;
+  pointer-events: none;
+  filter: saturate(0.1) brightness(0.5);
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
 /* ── HAUNTED MODE ── */
 .deck-controls--haunted .deck-btn--active {
   color: #39ff14;

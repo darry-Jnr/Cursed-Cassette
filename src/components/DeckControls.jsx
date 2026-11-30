@@ -16,6 +16,7 @@ export default function DeckControls({
   isPlaying,
   hasTape,
   isHaunted,
+  isPowered,
   onPlay,
   onPause,
   onStop,
@@ -26,7 +27,7 @@ export default function DeckControls({
   const handlers = { onPlay, onPause, onStop, onRewind, onFastForward, onFlipSide };
 
   return (
-    <div className={`deck-controls ${isHaunted ? 'deck-controls--haunted' : ''}`}>
+    <div className={`deck-controls ${isHaunted ? 'deck-controls--haunted' : ''} ${!isPowered ? 'deck-controls--off' : ''}`}>
       <div className="deck-controls__row">
         {BUTTONS.map((btn) => {
           const disabled = btn.requiresTape && !hasTape;
@@ -44,7 +45,7 @@ export default function DeckControls({
                 disabled  ? 'deck-btn--disabled'  : '',
               ].join(' ')}
               onClick={disabled ? undefined : handlers[btn.action]}
-              disabled={disabled}
+              disabled={disabled || !isPowered}
               aria-label={btn.text}
               title={btn.text}
             >
