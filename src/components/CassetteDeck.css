@@ -1,52 +1,44 @@
 /* ═══════════════════════════════════════════
-   CassetteDeck — pseudo-3D player unit
+   CassetteDeck — large immersive player unit
    ═══════════════════════════════════════════ */
 
 .cassette-deck {
   position: relative;
   width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  transform: perspective(1000px) rotateX(3deg);
+  transform: perspective(1400px) rotateX(2deg);
   transform-style: preserve-3d;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
 }
 
 /* ── 3D FACES ── */
 .cassette-deck__top-face {
   position: absolute;
-  top: -16px;
-  left: 8px;
-  right: -8px;
-  height: 16px;
-  background: linear-gradient(90deg, #2a2a2a 0%, #3a3a3a 50%, #252525 100%);
+  top: -18px;
+  left: 10px;
+  right: -10px;
+  height: 18px;
+  background: linear-gradient(90deg, #2e2e2e 0%, #3e3e3e 50%, #282828 100%);
   transform: rotateX(-45deg);
   transform-origin: bottom center;
-  border-radius: 3px 3px 0 0;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 -4px 10px rgba(0,0,0,0.4);
 }
 
 .cassette-deck__left-face {
   position: absolute;
-  top: 0;
-  left: -12px;
-  width: 12px;
-  bottom: 0;
-  background: linear-gradient(180deg, #1a1a1a 0%, #111 100%);
-  border-radius: 3px 0 0 3px;
+  top: 0; left: -14px; bottom: 0;
+  width: 14px;
+  background: linear-gradient(180deg, #1c1c1c 0%, #111 100%);
+  border-radius: 4px 0 0 4px;
   transform: rotateY(45deg);
   transform-origin: right center;
 }
 
 /* ── BODY ── */
 .cassette-deck__body {
-  background: linear-gradient(
-    180deg,
-    #2a2a2e 0%,
-    #1e1e22 40%,
-    #18181c 100%
-  );
-  border-radius: 6px;
-  border: 1px solid #3a3a3e;
+  background: linear-gradient(180deg, #2c2c30 0%, #202024 35%, #1a1a1e 100%);
+  border-radius: 8px;
+  border: 1px solid #3e3e44;
   overflow: hidden;
   position: relative;
 }
@@ -58,10 +50,10 @@
   inset: 0;
   background: repeating-linear-gradient(
     180deg,
-    rgba(255,255,255,0.012) 0px,
-    rgba(255,255,255,0.012) 1px,
+    rgba(255,255,255,0.013) 0px,
+    rgba(255,255,255,0.013) 1px,
     transparent 1px,
-    transparent 3px
+    transparent 4px
   );
   pointer-events: none;
   z-index: 0;
@@ -72,25 +64,25 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 16px;
-  background: linear-gradient(90deg, #111 0%, #1a1a1e 100%);
-  border-bottom: 1px solid #333;
+  padding: clamp(6px, 1vh, 10px) clamp(16px, 2vw, 28px);
+  background: linear-gradient(90deg, #0e0e0e 0%, #181818 100%);
+  border-bottom: 1px solid #2e2e2e;
   position: relative;
   z-index: 1;
 }
 
 .cassette-deck__brand-name {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 13px;
+  font-size: clamp(14px, 1.4vw, 20px);
   color: #ff6b00;
-  letter-spacing: 4px;
+  letter-spacing: clamp(4px, 0.5vw, 8px);
 }
 
 .cassette-deck__model {
   font-family: 'VT323', monospace;
-  font-size: 11px;
-  color: #444;
-  letter-spacing: 2px;
+  font-size: clamp(11px, 1vw, 15px);
+  color: #3a3a3a;
+  letter-spacing: 3px;
 }
 
 /* ── MAIN PANEL ── */
@@ -98,8 +90,8 @@
   display: flex;
   flex-direction: row;
   align-items: stretch;
+  padding: clamp(14px, 2vh, 24px) clamp(16px, 2vw, 28px);
   gap: 0;
-  padding: 14px 16px;
   position: relative;
   z-index: 1;
 }
@@ -110,16 +102,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
-  padding-right: 14px;
-  border-right: 1px solid #333;
-  min-width: 56px;
+  gap: 6px;
+  padding-right: clamp(12px, 1.5vw, 22px);
+  border-right: 1px solid #2e2e2e;
+  min-width: clamp(52px, 6vw, 80px);
 }
 
 .cassette-deck__vu-label {
   font-family: 'VT323', monospace;
-  font-size: 10px;
-  color: #555;
+  font-size: clamp(10px, 0.9vw, 13px);
+  color: #444;
   letter-spacing: 2px;
 }
 
@@ -128,19 +120,22 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 0 14px;
+  gap: clamp(8px, 1.2vh, 16px);
+  padding: 0 clamp(14px, 1.8vw, 24px);
+  min-width: 0;
 }
 
 /* LCD display */
 .cassette-deck__lcd {
-  background: #0a1a0a;
-  border: 1px solid #1a3a1a;
-  border-radius: 3px;
-  height: 22px;
+  background: #081408;
+  border: 1px solid #163016;
+  border-radius: 4px;
+  height: clamp(26px, 3vh, 36px);
   overflow: hidden;
   position: relative;
-  box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+  box-shadow:
+    inset 0 1px 6px rgba(0,0,0,0.7),
+    0 0 12px rgba(57,255,20,0.06);
 }
 
 .cassette-deck__lcd::before {
@@ -149,8 +144,8 @@
   inset: 0;
   background: repeating-linear-gradient(
     180deg,
-    rgba(57,255,20,0.03) 0px,
-    rgba(57,255,20,0.03) 1px,
+    rgba(57,255,20,0.04) 0px,
+    rgba(57,255,20,0.04) 1px,
     transparent 1px,
     transparent 3px
   );
@@ -160,114 +155,115 @@
 
 .cassette-deck__lcd-text {
   font-family: 'VT323', monospace;
-  font-size: 14px;
+  font-size: clamp(14px, 1.6vw, 20px);
   color: #39ff14;
   white-space: nowrap;
-  line-height: 22px;
-  padding-left: 8px;
+  line-height: clamp(26px, 3vh, 36px);
+  padding-left: 10px;
   transition: transform 0.05s linear;
-  text-shadow: 0 0 6px rgba(57, 255, 20, 0.6);
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
   position: relative;
   z-index: 2;
 }
 
-/* Tape window */
+/* ── TAPE WINDOW ── */
 .cassette-deck__tape-window {
   position: relative;
-  background: #050508;
-  border: 2px solid #333;
-  border-radius: 6px;
-  padding: 10px 16px;
+  background: #040406;
+  border: 2px solid #2e2e2e;
+  border-radius: 8px;
+  padding: clamp(10px, 1.5vh, 20px) clamp(12px, 1.5vw, 24px);
   box-shadow:
-    inset 0 4px 12px rgba(0,0,0,0.8),
-    inset 0 0 2px rgba(255,255,255,0.03);
+    inset 0 6px 20px rgba(0,0,0,0.9),
+    inset 0 0 3px rgba(255,255,255,0.02),
+    0 2px 0 rgba(255,255,255,0.03);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Cassette in the window — constrained, never oversized */
+/* Cassette inside the window */
 .cassette-deck__tape-window .cassette-tape {
   width: 100%;
-  max-width: 320px;
-  transform: perspective(600px) rotateX(2deg) rotateY(0deg) !important;
+  max-width: clamp(280px, 36vw, 560px);
+  transform: perspective(800px) rotateX(2deg) rotateY(0deg) !important;
   pointer-events: none;
   cursor: default;
-  filter: none;
+  filter: none !important;
 }
 
 .cassette-deck__tape-window--empty {
   border-style: dashed;
-  border-color: #2a2a2a;
+  border-color: #222;
+  min-height: clamp(120px, 16vh, 220px);
 }
 
 .cassette-deck__empty-slot {
   font-family: 'VT323', monospace;
-  font-size: 16px;
-  color: #333;
-  letter-spacing: 3px;
+  font-size: clamp(14px, 1.6vw, 22px);
+  color: #2a2a2a;
+  letter-spacing: 4px;
   animation: emptyBlink 2s step-end infinite;
 }
 
 @keyframes emptyBlink {
   0%, 100% { opacity: 1; }
-  50%       { opacity: 0.2; }
+  50%       { opacity: 0.15; }
 }
 
 /* Window corner screws */
 .cassette-deck__window-screw {
   position: absolute;
-  width: 8px;
-  height: 8px;
+  width: clamp(8px, 0.8vw, 12px);
+  height: clamp(8px, 0.8vw, 12px);
   border-radius: 50%;
-  background: #2a2a2a;
-  border: 1px solid #444;
+  background: #222;
+  border: 1px solid #3a3a3a;
 }
 .cassette-deck__window-screw::before,
 .cassette-deck__window-screw::after {
   content: '';
   position: absolute;
-  background: #3a3a3a;
+  background: #333;
   border-radius: 1px;
 }
-/* Phillips cross */
 .cassette-deck__window-screw::before {
-  width: 4px; height: 1px;
+  width: 55%; height: 1.5px;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
 }
 .cassette-deck__window-screw::after {
-  width: 1px; height: 4px;
+  width: 1.5px; height: 55%;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
 }
-.cassette-deck__window-screw--tl { top: 4px;  left: 4px;  }
-.cassette-deck__window-screw--tr { top: 4px;  right: 4px; }
-.cassette-deck__window-screw--bl { bottom: 4px; left: 4px;  }
-.cassette-deck__window-screw--br { bottom: 4px; right: 4px; }
+.cassette-deck__window-screw--tl { top: 6px;  left: 6px;  }
+.cassette-deck__window-screw--tr { top: 6px;  right: 6px; }
+.cassette-deck__window-screw--bl { bottom: 6px; left: 6px;  }
+.cassette-deck__window-screw--br { bottom: 6px; right: 6px; }
 
-/* Track info row */
+/* ── TRACK INFO ── */
 .cassette-deck__track-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(8px, 1vw, 14px);
 }
 
 .cassette-deck__side-badge {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 11px;
+  font-size: clamp(11px, 1vw, 15px);
   color: #fff;
   background: #ff6b00;
-  padding: 1px 6px;
+  padding: 2px clamp(6px, 0.6vw, 10px);
   border-radius: 2px;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
   flex-shrink: 0;
 }
 
 .cassette-deck__track-name {
   font-family: 'VT323', monospace;
-  font-size: 14px;
-  color: #aaa;
+  font-size: clamp(14px, 1.4vw, 20px);
+  color: #999;
   letter-spacing: 1px;
   flex: 1;
   overflow: hidden;
@@ -275,10 +271,9 @@
   white-space: nowrap;
 }
 
-/* LED indicator */
 .cassette-deck__led {
-  width: 8px;
-  height: 8px;
+  width: clamp(8px, 0.7vw, 12px);
+  height: clamp(8px, 0.7vw, 12px);
   border-radius: 50%;
   background: #2a0a0a;
   border: 1px solid #440000;
@@ -288,25 +283,25 @@
 
 .cassette-deck__led--on {
   background: #ff2200;
-  box-shadow: 0 0 6px #ff4400, 0 0 12px rgba(255, 68, 0, 0.4);
+  box-shadow: 0 0 8px #ff4400, 0 0 16px rgba(255,68,0,0.5);
 }
 
-/* Progress bar */
+/* ── PROGRESS BAR ── */
 .cassette-deck__progress-bar {
   position: relative;
-  height: 10px;
-  background: #111;
-  border: 1px solid #333;
-  border-radius: 2px;
+  height: clamp(10px, 1.2vh, 16px);
+  background: #0e0e0e;
+  border: 1px solid #2e2e2e;
+  border-radius: 3px;
   overflow: hidden;
 }
 
 .cassette-deck__progress-fill {
   position: absolute;
   top: 0; left: 0; bottom: 0;
-  background: linear-gradient(90deg, #ff6b00 0%, #ffaa00 100%);
+  background: linear-gradient(90deg, #cc5500 0%, #ff8800 60%, #ffaa00 100%);
   transition: width 0.3s linear;
-  box-shadow: 0 0 6px rgba(255, 107, 0, 0.5);
+  box-shadow: 0 0 8px rgba(255,107,0,0.6);
 }
 
 .cassette-deck__progress-marks {
@@ -315,14 +310,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 1px;
+  padding: 0 2px;
   pointer-events: none;
 }
 
 .cassette-deck__progress-mark {
   width: 1px;
-  height: 4px;
-  background: rgba(0,0,0,0.4);
+  height: 5px;
+  background: rgba(0,0,0,0.5);
 }
 
 /* ── RIGHT SECTION ── */
@@ -331,10 +326,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-left: 14px;
-  border-left: 1px solid #333;
-  min-width: 72px;
+  gap: clamp(8px, 1vh, 16px);
+  padding-left: clamp(12px, 1.5vw, 22px);
+  border-left: 1px solid #2e2e2e;
+  min-width: clamp(72px, 7vw, 110px);
 }
 
 /* Haunted toggle */
@@ -342,11 +337,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  background: #111;
-  border: 1px solid #333;
-  border-radius: 4px;
-  padding: 8px 10px;
+  gap: 6px;
+  background: #0e0e0e;
+  border: 1px solid #2e2e2e;
+  border-radius: 6px;
+  padding: clamp(8px, 1vh, 14px) clamp(8px, 0.8vw, 14px);
   cursor: pointer;
   transition: all 0.2s ease;
   width: 100%;
@@ -354,17 +349,17 @@
 
 .cassette-deck__haunted-toggle:hover {
   border-color: #555;
-  background: #1a1a1a;
+  background: #161616;
 }
 
 .cassette-deck__haunted-toggle--on {
-  background: #0a1a0a;
+  background: #061006;
   border-color: #39ff14;
-  box-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
+  box-shadow: 0 0 14px rgba(57,255,20,0.3);
 }
 
 .cassette-deck__haunted-icon {
-  font-size: 20px;
+  font-size: clamp(20px, 2.2vw, 32px);
   line-height: 1;
   filter: grayscale(1);
   transition: filter 0.2s;
@@ -376,51 +371,52 @@
 }
 
 @keyframes ghostFloat {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-3px); }
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-4px); }
 }
 
 .cassette-deck__haunted-label {
   font-family: 'VT323', monospace;
-  font-size: 11px;
-  color: #555;
-  letter-spacing: 1px;
+  font-size: clamp(10px, 0.9vw, 13px);
+  color: #444;
+  letter-spacing: 2px;
 }
 
 .cassette-deck__haunted-toggle--on .cassette-deck__haunted-label {
   color: #39ff14;
-  text-shadow: 0 0 6px rgba(57, 255, 20, 0.6);
+  text-shadow: 0 0 8px rgba(57,255,20,0.6);
 }
 
 /* Eject button */
 .cassette-deck__eject-btn {
   width: 100%;
-  background: #1a1a1a;
-  border: 1px solid #444;
-  border-bottom: 3px solid #222;
-  border-radius: 3px;
-  color: #888;
+  background: #161616;
+  border: 1px solid #3a3a3a;
+  border-bottom: 4px solid #0a0a0a;
+  border-radius: 4px;
+  color: #666;
   font-family: 'VT323', monospace;
-  font-size: 12px;
-  letter-spacing: 1px;
-  padding: 6px 4px;
+  font-size: clamp(12px, 1.1vw, 16px);
+  letter-spacing: 2px;
+  padding: clamp(6px, 0.8vh, 10px) 4px;
   cursor: pointer;
   transition: all 0.1s ease;
+  box-shadow: inset 0 1px rgba(255,255,255,0.04);
 }
 
 .cassette-deck__eject-btn:hover:not(:disabled) {
-  color: #ccc;
+  color: #bbb;
   border-color: #666;
-  background: #222;
+  background: #1e1e1e;
 }
 
 .cassette-deck__eject-btn:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(3px);
   border-bottom-width: 1px;
 }
 
 .cassette-deck__eject-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.25;
   cursor: not-allowed;
 }
 
@@ -428,16 +424,16 @@
 .cassette-deck__feet {
   display: flex;
   justify-content: space-between;
-  padding: 0 20px;
-  margin-top: 2px;
+  padding: 0 clamp(16px, 2vw, 32px);
+  margin-top: 3px;
 }
 
 .cassette-deck__foot {
-  width: 24px;
-  height: 8px;
-  background: #111;
-  border-radius: 0 0 4px 4px;
-  border: 1px solid #2a2a2a;
+  width: clamp(20px, 2.5vw, 36px);
+  height: clamp(8px, 0.8vh, 12px);
+  background: #0e0e0e;
+  border-radius: 0 0 5px 5px;
+  border: 1px solid #222;
   border-top: none;
 }
 
@@ -446,27 +442,28 @@
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  height: 48px;
-  width: 48px;
+  height: clamp(48px, 7vh, 90px);
+  width: clamp(48px, 5vw, 72px);
 }
 
 .vu-meter__bar {
   flex: 1;
-  height: calc(var(--bar-height) * 48px);
+  height: calc(var(--bar-height) * 100%);
   background: linear-gradient(
     180deg,
-    #ff2200 0%,
-    #ff6b00 40%,
+    #ff1a00 0%,
+    #ff6b00 35%,
+    #ffaa00 65%,
     #39ff14 100%
   );
-  border-radius: 1px 1px 0 0;
-  transition: height 0.1s ease;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.08s ease;
   min-height: 2px;
 }
 
 .vu-meter__bar--peak {
   background: linear-gradient(180deg, #ff0000 0%, #ff2200 100%);
-  box-shadow: 0 0 4px rgba(255, 0, 0, 0.6);
+  box-shadow: 0 0 6px rgba(255,0,0,0.7);
 }
 
 /* ── HAUNTED MODE ── */
@@ -475,23 +472,29 @@
 }
 
 @keyframes deckHauntedFlicker {
-  0%, 95%, 100% { filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8)); }
-  96%            { filter: drop-shadow(0 20px 40px rgba(57, 255, 20, 0.3)) brightness(1.05); }
-  97%            { filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8)); }
-  98%            { filter: drop-shadow(0 20px 40px rgba(57, 255, 20, 0.2)) brightness(1.03); }
+  0%, 94%, 100% { filter: drop-shadow(0 24px 48px rgba(0,0,0,0.85)); }
+  95%            { filter: drop-shadow(0 24px 48px rgba(57,255,20,0.3)) brightness(1.04); }
+  97%            { filter: drop-shadow(0 24px 48px rgba(57,255,20,0.15)) brightness(1.02); }
 }
 
 .cassette-deck--haunted .cassette-deck__lcd {
-  border-color: #39ff14;
-  box-shadow: inset 0 1px 4px rgba(0,0,0,0.6), 0 0 8px rgba(57, 255, 20, 0.2);
+  border-color: #1a4a1a;
+  box-shadow: inset 0 1px 6px rgba(0,0,0,0.7), 0 0 12px rgba(57,255,20,0.2);
 }
 
 .cassette-deck--haunted .cassette-deck__progress-fill {
-  background: linear-gradient(90deg, #39ff14 0%, #00ff88 100%);
-  box-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+  background: linear-gradient(90deg, #1a8a00 0%, #39ff14 60%, #00ff88 100%);
+  box-shadow: 0 0 10px rgba(57,255,20,0.7);
 }
 
 .cassette-deck--haunted .cassette-deck__side-badge {
   background: #39ff14;
   color: #000;
+}
+
+/* ── TABLET ── */
+@media (max-width: 900px) {
+  .cassette-deck {
+    transform: none;
+  }
 }

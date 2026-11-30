@@ -1,107 +1,104 @@
 /* ═══════════════════════════════════════════
-   TapeShelf — left panel, tapes horizontal 2-per-row
+   TapeShelf — left panel, immersive rack
    ═══════════════════════════════════════════ */
-/* ── HEADER ── */
-.tape-shelf__header {
-  font-family: 'VT323', monospace;
-  font-size: 11px;
-  color: rgba(255, 107, 0, 0.6);
-  letter-spacing: 3px;
-  text-align: center;
-  padding: 0 0 6px;
-}
 
-/* ── OUTER FRAME — top cap and base ── */
+/* ── OUTER FRAME ── */
 .tape-shelf {
   display: flex;
   flex-direction: column;
   width: 100%;
-  background: linear-gradient(180deg, #1a1208 0%, #120e06 100%);
-  border: 2px solid #2a1e0a;
-  border-radius: 6px;
-  padding: 10px 10px 14px;
+  background: linear-gradient(180deg, #1c1408 0%, #120e06 100%);
+  border: 2px solid #2e1e08;
+  border-radius: 8px;
+  padding: clamp(8px, 1.2vh, 16px) clamp(8px, 1vw, 14px) clamp(12px, 1.8vh, 20px);
   box-shadow:
-    4px 0 12px rgba(0,0,0,0.5),
-    -2px 0 8px rgba(0,0,0,0.3),
-    0 12px 40px rgba(0,0,0,0.7),
-    inset 0 1px 0 rgba(255,255,255,0.04);
+    6px 0 20px rgba(0,0,0,0.6),
+    -2px 0 10px rgba(0,0,0,0.4),
+    0 16px 48px rgba(0,0,0,0.75),
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(0,0,0,0.5);
 }
+
+/* ── HEADER ── */
+.tape-shelf__header {
+  font-family: 'VT323', monospace;
+  font-size: clamp(11px, 1vw, 14px);
+  color: rgba(255, 107, 0, 0.55);
+  letter-spacing: 4px;
+  text-align: center;
+  padding-bottom: clamp(6px, 0.8vh, 10px);
+}
+
+/* ── CABINET ── */
 .tape-shelf__cabinet {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #0e0c08 0%, #0a0906 100%);
-  border: 1px solid #2a2010;
+  background: linear-gradient(180deg, #0c0a06 0%, #090806 100%);
+  border: 1px solid #251808;
   border-radius: 4px;
   overflow: hidden;
-  box-shadow:
-    inset 2px 0 6px rgba(0,0,0,0.5),
-    inset -2px 0 6px rgba(0,0,0,0.5),
-    0 8px 32px rgba(0,0,0,0.6);
-  /* Side walls via outline trick */
   position: relative;
+  box-shadow:
+    inset 3px 0 10px rgba(0,0,0,0.6),
+    inset -3px 0 10px rgba(0,0,0,0.6),
+    inset 0 3px 8px rgba(0,0,0,0.5);
 }
 
-/* Left wall */
+/* Left wall shadow */
 .tape-shelf__cabinet::before {
   content: '';
   position: absolute;
   left: 0; top: 0; bottom: 0;
-  width: 8px;
-  background: linear-gradient(90deg,
-    #1a1208 0%,
-    #120e06 60%,
-    rgba(0,0,0,0) 100%
-  );
-  z-index: 2;
+  width: 12px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+  z-index: 3;
   pointer-events: none;
 }
 
-/* Right wall */
+/* Right wall shadow */
 .tape-shelf__cabinet::after {
   content: '';
   position: absolute;
   right: 0; top: 0; bottom: 0;
-  width: 8px;
-  background: linear-gradient(270deg,
-    #0a0906 0%,
-    #080704 60%,
-    rgba(0,0,0,0) 100%
-  );
-  z-index: 2;
+  width: 12px;
+  background: linear-gradient(270deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+  z-index: 3;
   pointer-events: none;
 }
 
 /* ── SHELF PLANK ── */
 .tape-shelf__plank {
   position: relative;
-  height: 14px;
   flex-shrink: 0;
+  height: clamp(14px, 1.8vh, 22px);
 }
 
-/* Top surface of plank — lighter wood */
+/* Top surface — lighter, catches light */
 .tape-shelf__plank-top {
-  height: 8px;
+  height: 60%;
   background:
     repeating-linear-gradient(
       90deg,
-      transparent 0px, transparent 20px,
-      rgba(0,0,0,0.07) 20px, rgba(0,0,0,0.07) 22px
+      transparent 0px, transparent 22px,
+      rgba(0,0,0,0.07) 22px, rgba(0,0,0,0.07) 24px
     ),
-    linear-gradient(180deg, #3a2a14 0%, #2e2010 100%);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+    linear-gradient(180deg, #3e2e14 0%, #301e0c 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.05),
+    inset 0 1px 0 rgba(255,255,255,0.08);
 }
 
-/* Front face of plank — darker */
+/* Front face — darker */
 .tape-shelf__plank-face {
-  height: 6px;
+  height: 40%;
   background:
     repeating-linear-gradient(
       90deg,
-      transparent 0px, transparent 20px,
-      rgba(0,0,0,0.1) 20px, rgba(0,0,0,0.1) 22px
+      transparent 0px, transparent 22px,
+      rgba(0,0,0,0.1) 22px, rgba(0,0,0,0.1) 24px
     ),
     linear-gradient(180deg, #1e1408 0%, #160f04 100%);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.6);
 }
 
 /* ── ROW ── */
@@ -113,10 +110,9 @@
 .tape-shelf__row-tapes {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0;
-  background: linear-gradient(180deg, #0e0c08 0%, #120e09 100%);
-  padding: 10px 10px;
-  gap: 8px;
+  gap: clamp(6px, 0.8vw, 12px);
+  padding: clamp(8px, 1.2vh, 16px) clamp(10px, 1.2vw, 18px);
+  background: linear-gradient(180deg, #0e0a06 0%, #0c0906 100%);
 }
 
 /* ── TAPE SLOT ── */
@@ -124,22 +120,23 @@
   position: relative;
   cursor: pointer;
   border-radius: 4px;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.22s ease;
   animation: tapeEntrance 0.35s ease both;
   animation-delay: calc(var(--slot-index) * 0.08s);
-  /* Flat shadow — tape lying on the shelf surface */
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7));
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.75));
 }
 
 @keyframes tapeEntrance {
-  from { opacity: 0; transform: translateY(-12px); }
+  from { opacity: 0; transform: translateY(-10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Hover — lifts slightly */
+/* Hover — lift */
 .tape-slot:hover:not(.tape-slot--loaded) {
-  transform: translateY(-6px) scale(1.03);
-  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.9));
+  transform: translateY(-8px) scale(1.04);
+  filter: drop-shadow(0 14px 28px rgba(0,0,0,0.9));
   z-index: 10;
 }
 
@@ -147,18 +144,18 @@
   transform: translateY(-2px) scale(1.01);
 }
 
-/* Override CassetteTape's own hover transform inside the slot */
+/* Override CassetteTape's own perspective tilt inside the slot */
 .tape-slot .cassette-tape {
-  transform: perspective(600px) rotateX(6deg) rotateY(0deg) !important;
+  transform: perspective(700px) rotateX(5deg) rotateY(0deg) !important;
   cursor: inherit;
   pointer-events: none;
 }
 
 .tape-slot:hover .cassette-tape {
-  transform: perspective(600px) rotateX(3deg) rotateY(0deg) !important;
+  transform: perspective(700px) rotateX(2deg) rotateY(0deg) !important;
 }
 
-/* Pick-up: fly up and fade toward the deck */
+/* ── PICK-UP ANIMATION ── */
 .tape-slot--picking-up {
   animation: tapePickUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
   pointer-events: none;
@@ -166,14 +163,14 @@
 }
 
 @keyframes tapePickUp {
-  0%   { transform: translateY(-6px) scale(1.03); opacity: 1; }
-  50%  { transform: translateY(-30px) scale(1.08); opacity: 1; }
-  100% { transform: translateY(-80px) scale(0.85); opacity: 0; }
+  0%   { transform: translateY(-8px) scale(1.04); opacity: 1; }
+  50%  { transform: translateY(-36px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(-100px) scale(0.8); opacity: 0; }
 }
 
-/* Loaded — dimmed, no interaction */
+/* ── LOADED (in deck) ── */
 .tape-slot--loaded {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
   pointer-events: none;
 }
@@ -184,33 +181,50 @@
   left: 50%;
   transform: translate(-50%, -50%);
   font-family: 'VT323', monospace;
-  font-size: 13px;
+  font-size: clamp(12px, 1.1vw, 16px);
   color: #ff6b00;
   letter-spacing: 2px;
-  background: rgba(0,0,0,0.75);
-  padding: 2px 8px;
+  background: rgba(0,0,0,0.8);
+  padding: 2px 10px;
   border-radius: 2px;
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* Empty slot filler */
+/* Empty filler slot */
 .tape-slot--empty {
   pointer-events: none;
   opacity: 0;
 }
 
 /* ── HAUNTED MODE ── */
-.haunted .tape-shelf__cabinet {
-  border-color: rgba(57, 255, 20, 0.15);
+.haunted .tape-shelf {
+  border-color: rgba(57,255,20,0.2);
   box-shadow:
-    inset 2px 0 6px rgba(0,0,0,0.5),
-    inset -2px 0 6px rgba(0,0,0,0.5),
-    0 8px 32px rgba(0,0,0,0.6),
-    0 0 20px rgba(57, 255, 20, 0.08);
+    6px 0 20px rgba(0,0,0,0.6),
+    0 16px 48px rgba(0,0,0,0.75),
+    0 0 30px rgba(57,255,20,0.08);
+}
+
+.haunted .tape-shelf__cabinet {
+  border-color: rgba(57,255,20,0.1);
 }
 
 .haunted .tape-shelf__plank-top,
 .haunted .tape-shelf__plank-face {
-  filter: hue-rotate(30deg) brightness(0.8);
+  filter: hue-rotate(30deg) brightness(0.75);
+}
+
+/* ── TABLET ── */
+@media (max-width: 900px) {
+  .tape-shelf__row-tapes {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ── MOBILE ── */
+@media (max-width: 600px) {
+  .tape-shelf__row-tapes {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

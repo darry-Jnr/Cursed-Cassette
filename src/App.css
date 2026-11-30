@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════
-   App — global layout and atmosphere
+   App — global layout, immersive viewport fill
    ═══════════════════════════════════════════ */
 
 *, *::before, *::after {
@@ -21,19 +21,19 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 28px 24px 60px;
-  gap: 28px;
+  padding: clamp(16px, 2vh, 28px) clamp(16px, 2vw, 40px) clamp(24px, 3vh, 48px);
+  gap: clamp(12px, 2vh, 24px);
   position: relative;
   background:
-    radial-gradient(ellipse at 30% 0%,  rgba(255,107,0,0.05) 0%, transparent 55%),
-    radial-gradient(ellipse at 70% 100%, rgba(100,0,200,0.04) 0%, transparent 55%),
+    radial-gradient(ellipse at 30% 0%,  rgba(255,107,0,0.06) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 100%, rgba(100,0,200,0.05) 0%, transparent 55%),
     #0a0a0f;
 }
 
 .app-root.haunted {
   background:
-    radial-gradient(ellipse at 30% 0%,  rgba(57,255,20,0.06) 0%, transparent 55%),
-    radial-gradient(ellipse at 70% 100%, rgba(0,100,20,0.04) 0%, transparent 55%),
+    radial-gradient(ellipse at 30% 0%,  rgba(57,255,20,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 100%, rgba(0,100,20,0.05) 0%, transparent 55%),
     #060a06;
   transition: background 0.6s ease;
 }
@@ -46,24 +46,25 @@ body {
   align-items: center;
   gap: 4px;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .app-title {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(40px, 6vw, 72px);
+  font-size: clamp(36px, 5.5vw, 80px);
   color: #ff6b00;
-  letter-spacing: 10px;
+  letter-spacing: clamp(6px, 1vw, 14px);
   line-height: 1;
   text-shadow:
-    0 0 20px rgba(255, 107, 0, 0.5),
-    0 0 60px rgba(255, 107, 0, 0.2);
+    0 0 30px rgba(255, 107, 0, 0.55),
+    0 0 80px rgba(255, 107, 0, 0.2);
 }
 
 .haunted .app-title {
   color: #39ff14;
   text-shadow:
-    0 0 20px rgba(57, 255, 20, 0.6),
-    0 0 60px rgba(57, 255, 20, 0.3);
+    0 0 30px rgba(57, 255, 20, 0.6),
+    0 0 80px rgba(57, 255, 20, 0.3);
   animation: titleFlicker 6s ease-in-out infinite;
 }
 
@@ -74,9 +75,9 @@ body {
 
 .app-subtitle {
   font-family: 'VT323', monospace;
-  font-size: 15px;
+  font-size: clamp(13px, 1.4vw, 18px);
   color: #444;
-  letter-spacing: 3px;
+  letter-spacing: 4px;
 }
 
 .haunted .app-subtitle {
@@ -86,26 +87,27 @@ body {
 /* ── MAIN TWO-COLUMN LAYOUT ── */
 .app-main {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1600px;
+  flex: 1;
   display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 24px;
-  align-items: stretch;
+  /* Shelf: 27%, deck: rest. clamp so shelf never shrinks below 260px */
+  grid-template-columns: clamp(260px, 27%, 480px) 1fr;
+  gap: clamp(16px, 2vw, 32px);
+  align-items: start;
 }
 
 /* Left panel — shelf */
 .app-shelf-panel {
   position: sticky;
-  top: 24px;
+  top: clamp(16px, 2vh, 24px);
   align-self: start;
 }
 
-/* Right panel — deck, centred vertically */
+/* Right panel — deck */
 .app-deck-panel {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0;
+  justify-content: flex-start;
 }
 
 /* ── CRT SCANLINE OVERLAY ── */
@@ -118,8 +120,8 @@ body {
     180deg,
     transparent 0px,
     transparent 2px,
-    rgba(0,0,0,0.07) 2px,
-    rgba(0,0,0,0.07) 4px
+    rgba(0,0,0,0.065) 2px,
+    rgba(0,0,0,0.065) 4px
   );
 }
 
@@ -129,8 +131,8 @@ body {
   inset: 0;
   background: radial-gradient(
     ellipse at center,
-    transparent 55%,
-    rgba(0,0,0,0.5) 100%
+    transparent 50%,
+    rgba(0,0,0,0.55) 100%
   );
 }
 
@@ -139,7 +141,29 @@ body {
     180deg,
     transparent 0px,
     transparent 2px,
-    rgba(0,15,0,0.1) 2px,
-    rgba(0,15,0,0.1) 4px
+    rgba(0,18,0,0.1) 2px,
+    rgba(0,18,0,0.1) 4px
   );
+}
+
+/* ── TABLET ── */
+@media (max-width: 900px) {
+  .app-main {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+  }
+  .app-shelf-panel {
+    position: static;
+  }
+}
+
+/* ── MOBILE ── */
+@media (max-width: 600px) {
+  .app-title {
+    font-size: clamp(28px, 9vw, 48px);
+    letter-spacing: 4px;
+  }
+  .app-main {
+    gap: 12px;
+  }
 }

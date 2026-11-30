@@ -1,18 +1,18 @@
 /* ═══════════════════════════════════════════
-   DeckControls — chunky mechanical buttons
+   DeckControls — large chunky mechanical buttons
    ═══════════════════════════════════════════ */
 
 .deck-controls {
-  padding: 10px 16px 14px;
-  border-top: 1px solid #2a2a2a;
-  background: linear-gradient(180deg, #161618 0%, #111113 100%);
+  padding: clamp(10px, 1.5vh, 18px) clamp(16px, 2vw, 28px) clamp(14px, 2vh, 22px);
+  border-top: 1px solid #252525;
+  background: linear-gradient(180deg, #141416 0%, #0e0e10 100%);
   position: relative;
   z-index: 1;
 }
 
 .deck-controls__row {
   display: flex;
-  gap: 8px;
+  gap: clamp(6px, 0.8vw, 12px);
   justify-content: center;
   align-items: flex-end;
 }
@@ -23,43 +23,41 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 10px 0;
-  min-width: 68px;
-  background: linear-gradient(180deg, #2e2e32 0%, #242428 100%);
-  border: 1px solid #444;
-  border-bottom: 4px solid #111;
-  border-radius: 4px;
+  gap: 4px;
+  padding: clamp(10px, 1.4vh, 18px) 0;
+  min-width: clamp(60px, 7.5vw, 110px);
+  background: linear-gradient(180deg, #303034 0%, #262628 100%);
+  border: 1px solid #484848;
+  border-bottom: clamp(3px, 0.4vh, 5px) solid #0e0e0e;
+  border-radius: 5px;
   cursor: pointer;
-  color: #aaa;
+  color: #999;
   position: relative;
   transition: color 0.1s ease;
-
-  /* 3D raised look */
   box-shadow:
-    0 2px 4px rgba(0,0,0,0.5),
-    inset 0 1px rgba(255,255,255,0.06);
+    0 3px 6px rgba(0,0,0,0.5),
+    inset 0 1px rgba(255,255,255,0.07);
 }
 
 /* Top highlight edge */
 .deck-btn::before {
   content: '';
   position: absolute;
-  top: 0; left: 2px; right: 2px;
+  top: 0; left: 3px; right: 3px;
   height: 1px;
   background: rgba(255,255,255,0.1);
-  border-radius: 4px 4px 0 0;
+  border-radius: 5px 5px 0 0;
 }
 
 .deck-btn__icon {
-  font-size: 18px;
+  font-size: clamp(18px, 2.2vw, 30px);
   line-height: 1;
   display: block;
 }
 
 .deck-btn__label {
   font-family: 'VT323', monospace;
-  font-size: 11px;
+  font-size: clamp(11px, 1vw, 15px);
   letter-spacing: 1px;
   line-height: 1;
 }
@@ -67,46 +65,46 @@
 /* ── HOVER ── */
 .deck-btn:hover:not(.deck-btn--disabled) {
   color: #fff;
-  background: linear-gradient(180deg, #383840 0%, #2e2e36 100%);
+  background: linear-gradient(180deg, #3a3a3e 0%, #303034 100%);
   border-color: #666;
 }
 
-/* ── ACTIVE (pressed) — mechanical feel ── */
+/* ── PRESS — mechanical feel ── */
 .deck-btn:active:not(.deck-btn--disabled) {
   transform: translateY(3px);
   border-bottom-width: 1px;
   box-shadow:
-    0 0px 2px rgba(0,0,0,0.5),
-    inset 0 2px 4px rgba(0,0,0,0.4);
+    0 0 2px rgba(0,0,0,0.5),
+    inset 0 3px 6px rgba(0,0,0,0.5);
   background: linear-gradient(180deg, #1e1e22 0%, #2a2a2e 100%);
 }
 
-/* ── ACTIVE STATE (play/pause lit up) ── */
+/* ── ACTIVE STATE ── */
 .deck-btn--active {
   color: #ff6b00;
-  border-color: #ff6b00;
+  border-color: #cc5500;
   box-shadow:
-    0 2px 4px rgba(0,0,0,0.5),
-    inset 0 1px rgba(255,255,255,0.06),
-    0 0 8px rgba(255, 107, 0, 0.2);
+    0 3px 6px rgba(0,0,0,0.5),
+    inset 0 1px rgba(255,255,255,0.07),
+    0 0 12px rgba(255,107,0,0.2);
 }
 
 .deck-btn--active .deck-btn__icon,
 .deck-btn--active .deck-btn__label {
-  text-shadow: 0 0 8px rgba(255, 107, 0, 0.8);
+  text-shadow: 0 0 10px rgba(255,107,0,0.9);
 }
 
 /* ── DISABLED ── */
 .deck-btn--disabled {
-  opacity: 0.3;
+  opacity: 0.25;
   cursor: not-allowed;
 }
 
-/* ── INDIVIDUAL BUTTON SIZING ── */
+/* ── PLAY BUTTON — slightly larger, green active ── */
 .deck-btn--play {
-  min-width: 80px;
+  min-width: clamp(72px, 9vw, 130px);
   background: linear-gradient(180deg, #2a2e2a 0%, #1e221e 100%);
-  border-color: #3a4a3a;
+  border-color: #384038;
 }
 
 .deck-btn--play:hover:not(.deck-btn--disabled) {
@@ -118,17 +116,13 @@
   color: #39ff14;
   border-color: #39ff14;
   box-shadow:
-    0 2px 4px rgba(0,0,0,0.5),
-    inset 0 1px rgba(255,255,255,0.06),
-    0 0 10px rgba(57, 255, 20, 0.25);
+    0 3px 6px rgba(0,0,0,0.5),
+    inset 0 1px rgba(255,255,255,0.07),
+    0 0 16px rgba(57,255,20,0.3);
 }
 
-.deck-btn--stop {
-  min-width: 60px;
-}
-
+/* ── FLIP BUTTON ── */
 .deck-btn--flip {
-  min-width: 60px;
   color: #9b59b6;
   border-color: #3a2a4a;
 }
@@ -140,17 +134,15 @@
 
 /* ── RUBBER STRIP ── */
 .deck-controls__rubber-strip {
-  margin-top: 10px;
-  height: 6px;
+  margin-top: clamp(8px, 1.2vh, 16px);
+  height: clamp(6px, 0.8vh, 10px);
   background: repeating-linear-gradient(
     90deg,
-    #0a0a0a 0px,
-    #0a0a0a 8px,
-    #111 8px,
-    #111 12px
+    #080808 0px, #080808 10px,
+    #0e0e0e 10px, #0e0e0e 14px
   );
-  border-radius: 3px;
-  opacity: 0.7;
+  border-radius: 4px;
+  opacity: 0.8;
 }
 
 /* ── HAUNTED MODE ── */
@@ -161,6 +153,16 @@
 }
 
 @keyframes btnHauntedPulse {
-  0%, 100% { box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 0 8px rgba(57,255,20,0.2); }
-  50%       { box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 0 16px rgba(57,255,20,0.5); }
+  0%, 100% { box-shadow: 0 3px 6px rgba(0,0,0,0.5), 0 0 10px rgba(57,255,20,0.2); }
+  50%       { box-shadow: 0 3px 6px rgba(0,0,0,0.5), 0 0 20px rgba(57,255,20,0.5); }
+}
+
+/* ── TABLET ── */
+@media (max-width: 900px) {
+  .deck-controls__row {
+    flex-wrap: wrap;
+  }
+  .deck-btn {
+    min-width: clamp(52px, 14vw, 90px);
+  }
 }
