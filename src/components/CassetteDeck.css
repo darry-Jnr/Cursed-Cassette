@@ -5,6 +5,8 @@
 .cassette-deck {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
   transform: perspective(1400px) rotateX(2deg);
   transform-style: preserve-3d;
   filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
@@ -321,12 +323,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 /* Cassette inside the window */
 .cassette-deck__tape-window .cassette-tape {
   width: 100%;
-  max-width: clamp(280px, 36vw, 560px);
+  max-width: clamp(220px, 28vw, 420px);
   transform: perspective(800px) rotateX(2deg) rotateY(0deg) !important;
   pointer-events: none;
   cursor: default;

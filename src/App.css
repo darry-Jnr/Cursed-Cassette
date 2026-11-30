@@ -87,13 +87,13 @@ body {
 /* ── MAIN TWO-COLUMN LAYOUT ── */
 .app-main {
   width: 100%;
-  max-width: 1600px;
+  max-width: min(1600px, 98vw);
   flex: 1;
   display: grid;
-  /* Shelf: 27%, deck: rest. clamp so shelf never shrinks below 260px */
-  grid-template-columns: clamp(260px, 27%, 480px) 1fr;
-  gap: clamp(16px, 2vw, 32px);
+  grid-template-columns: clamp(220px, 25%, 380px) 1fr;
+  gap: clamp(12px, 1.5vw, 24px);
   align-items: start;
+  overflow: hidden;
 }
 
 /* Left panel — shelf */
