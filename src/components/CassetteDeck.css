@@ -194,12 +194,20 @@
   background: linear-gradient(180deg, #1a1a1a 0%, #242424 100%);
 }
 
-/* ── PANEL OFF STATE ── */
+/* ── PANEL OFF STATE — solid dark, contents invisible ── */
 .cassette-deck__panel--off {
-  opacity: 0.3;
+  position: relative;
   pointer-events: none;
-  filter: saturate(0.1) brightness(0.5);
-  transition: opacity 0.5s ease, filter 0.5s ease;
+}
+
+/* Dark overlay covers the panel contents completely */
+.cassette-deck__panel--off::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #161618;
+  z-index: 10;
+  pointer-events: none;
 }
 
 /* ── MAIN PANEL ── */

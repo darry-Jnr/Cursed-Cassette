@@ -16,7 +16,7 @@ export default function DeckControls({
   const handlers = { onPlay, onPause, onStop, onRewind, onFastForward, onFlipSide };
 
   return (
-    <div className={`deck-controls ${isHaunted ? 'deck-controls--haunted' : ''}`}>
+    <div className={`deck-controls ${isHaunted ? 'deck-controls--haunted' : ''} ${!isPowered ? 'deck-controls--off' : ''}`}>
       <div className="deck-controls__row">
         {BUTTONS.map((btn) => {
           // Disabled if: power off, or no tape when tape required

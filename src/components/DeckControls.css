@@ -145,11 +145,19 @@
   opacity: 0.8;
 }
 
-/* ── POWERED OFF ── */
-/* Each button is individually disabled when power is off.
-   Transition to normal state over 300ms when powered on. */
-.deck-controls {
-  transition: opacity 0.3s ease, filter 0.3s ease;
+/* ── POWERED OFF — solid dark overlay, not transparent ── */
+.deck-controls--off {
+  position: relative;
+  pointer-events: none;
+}
+
+.deck-controls--off::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0e0e10;
+  z-index: 10;
+  pointer-events: none;
 }
 
 .deck-btn {
