@@ -2,102 +2,96 @@ import { useState } from 'react';
 import CassetteTape from './CassetteTape';
 import './TapeShelf.css';
 
-// TapeShelf — a pseudo-3D wooden shelf holding all cassette tapes upright.
-// Tapes stand on their spine (rotated 90deg in 3D space).
-// Clicking a tape triggers a pick-up animation before calling onTapeSelect.
+// TapeShelf — left panel, tapes laid flat horizontal, 2 per row.
+// Click a tape to load it into the deck on the right.
 
 export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
-  const [pickingUp, setPickingUp] = useState(null); // id of tape being picked up
+  const [pickingUp, setPickingUp] = useState(null);
 
   function handleTapeClick(tape) {
-    if (tape.id === loadedTapeId) return; // already in deck
-    if (pickingUp) return;                // animation in progress
-
+    if (tape.id === loadedTapeId || pickingUp) return;
     setPickingUp(tape.id);
-    // Let the pick-up animation play (500ms) then hand off to parent
     setTimeout(() => {
       setPickingUp(null);
       onTapeSelect(tape);
     }, 500);
   }
 
+  // Split into rows of 2
+  const rows = [];
+  for (let i = 0; i < tapes.length; i += 2) {
+    rows.push(tapes.slice(i, i + 2));
+  }
+
   return (
     <div className="tape-shelf" aria-label="Cassette tape shelf">
 
-      {/* Shelf back wall */}
-      <div className="tape-shelf__backwall" />
+      <div className="tape-shelf__header">
+        <span>▼ SELECT A TAPE</span>
+      </div>
 
-      {/* Shelf surface with 3D top-face illusion */}
-      <div className="tape-shelf__unit">
+      <div className="tape-shelf__cabinet">
+        {rows.map((row, rowIdx) => (
+          <div key={rowIdx} className="tape-shelf__row">
 
-        {/* Top face of the shelf (lighter wood — catches light) */}
-        <div className="tape-shelf__top-face" />
+            {/* Shelf plank above each row */}
+            <div className="tape-shelf__plank">
+              <div className="tape-shelf__plank-top" />
+              <div className="tape-shelf__plank-face" />
+            </div>
 
-        {/* Front face of the shelf */}
-        <div className="tape-shelf__front-face">
-          <span className="tape-shelf__label">▶ SELECT A TAPE</span>
-        </div>
+            {/* Two tapes side by side */}
+            <div className="tape-shelf__row-tapes">
+              {row.map((tape, colIdx) => {
+                const isLoaded    = tape.id === loadedTapeId;
+                const isPickingUp = tape.id === pickingUp;
 
-        {/* The shelf surface where tapes stand */}
-        <div className="tape-shelf__surface">
-          {tapes.map((tape, index) => {
-            const isLoaded = tape.id === loadedTapeId;
-            const isPickingUp = tape.id === pickingUp;
-
-            return (
-              <div
-                key={tape.id}
-                className={[
-                  'tape-slot',
-                  isLoaded    ? 'tape-slot--loaded'    : '',
-                  isPickingUp ? 'tape-slot--picking-up' : '',
-                ].join(' ')}
-                style={{ '--slot-index': index }}
-                onClick={() => handleTapeClick(tape)}
-                role="button"
-                tabIndex={isLoaded ? -1 : 0}
-                aria-label={`Select ${tape.title}`}
-                aria-disabled={isLoaded}
-                onKeyDown={(e) => e.key === 'Enter' && handleTapeClick(tape)}
-              >
-                {/* Tape standing upright — spine visible */}
-                <div className="tape-slot__spine">
+                return (
                   <div
-                    className="tape-slot__spine-label"
-                    style={{ background: tape.colors.labelAccent, color: tape.colors.label }}
-                  >
-                    {tape.title}
-                  </div>
-                  <div
-                    className="tape-slot__spine-body"
-                    style={{ background: tape.colors.body }}
-                  />
-                </div>
-
-                {/* Full cassette face — hidden until hover, revealed on lift */}
-                <div className="tape-slot__face">
-                  <CassetteTape
-                    tape={tape}
-                    isLoaded={false}
-                    isPlaying={false}
-                    progress={0}
-                    side="A"
+                    key={tape.id}
+                    className={[
+                      'tape-slot',
+                      isLoaded    ? 'tape-slot--loaded'     : '',
+                      isPickingUp ? 'tape-slot--picking-up' : '',
+                    ].join(' ')}
+                    style={{ '--slot-index': rowIdx * 2 + colIdx }}
                     onClick={() => handleTapeClick(tape)}
-                  />
-                </div>
+                    role="button"
+                    tabIndex={isLoaded ? -1 : 0}
+                    aria-label={`Select ${tape.title}`}
+                    aria-disabled={isLoaded}
+                    onKeyDown={(e) => e.key === 'Enter' && handleTapeClick(tape)}
+                  >
+                    <CassetteTape
+                      tape={tape}
+                      isLoaded={false}
+                      isPlaying={false}
+                      progress={0}
+                      side="A"
+                    />
 
-                {/* Loaded indicator */}
-                {isLoaded && (
-                  <div className="tape-slot__loaded-badge">IN DECK</div>
-                )}
-              </div>
-            );
-          })}
+                    {isLoaded && (
+                      <div className="tape-slot__loaded-badge">▶ IN DECK</div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Pad last row if odd number of tapes */}
+              {row.length === 1 && (
+                <div className="tape-slot tape-slot--empty" aria-hidden="true" />
+              )}
+            </div>
+          </div>
+        ))}
+
+        {/* Bottom closing plank */}
+        <div className="tape-shelf__plank">
+          <div className="tape-shelf__plank-top" />
+          <div className="tape-shelf__plank-face" />
         </div>
       </div>
 
-      {/* Shelf shadow on the floor */}
-      <div className="tape-shelf__shadow" />
     </div>
   );
 }

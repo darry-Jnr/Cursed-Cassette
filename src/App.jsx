@@ -9,38 +9,47 @@ function App() {
 
   return (
     <div className={`app-root ${engine.isHaunted ? 'haunted' : ''}`}>
+
+      {/* CRT scanline overlay */}
+      <div className="crt-overlay" aria-hidden="true" />
+
       <header className="app-header">
         <h1 className="app-title">CURSED CASSETTE</h1>
         <p className="app-subtitle">▶ haunted mixtapes from beyond the grave</p>
       </header>
 
       <main className="app-main">
-        <TapeShelf
-          tapes={TAPES}
-          loadedTapeId={engine.loadedTape?.id ?? null}
-          onTapeSelect={engine.loadTape}
-        />
 
-        <CassetteDeck
-          tape={engine.loadedTape}
-          isPlaying={engine.isPlaying}
-          isHaunted={engine.isHaunted}
-          progress={engine.progress}
-          side={engine.side}
-          currentTrackIndex={engine.currentTrackIndex}
-          onPlay={engine.play}
-          onPause={engine.pause}
-          onStop={engine.stop}
-          onRewind={engine.rewind}
-          onFastForward={engine.fastForward}
-          onFlipSide={engine.flipSide}
-          onEject={engine.eject}
-          onHauntedToggle={engine.toggleHaunted}
-        />
+        {/* LEFT — tape shelf */}
+        <aside className="app-shelf-panel">
+          <TapeShelf
+            tapes={TAPES}
+            loadedTapeId={engine.loadedTape?.id ?? null}
+            onTapeSelect={engine.loadTape}
+          />
+        </aside>
+
+        {/* RIGHT — deck */}
+        <section className="app-deck-panel">
+          <CassetteDeck
+            tape={engine.loadedTape}
+            isPlaying={engine.isPlaying}
+            isHaunted={engine.isHaunted}
+            progress={engine.progress}
+            side={engine.side}
+            currentTrackIndex={engine.currentTrackIndex}
+            onPlay={engine.play}
+            onPause={engine.pause}
+            onStop={engine.stop}
+            onRewind={engine.rewind}
+            onFastForward={engine.fastForward}
+            onFlipSide={engine.flipSide}
+            onEject={engine.eject}
+            onHauntedToggle={engine.toggleHaunted}
+          />
+        </section>
+
       </main>
-
-      {/* CRT scanline overlay */}
-      <div className="crt-overlay" aria-hidden="true" />
     </div>
   )
 }
