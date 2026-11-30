@@ -199,7 +199,6 @@
 
 /* ── EMPTY BOTTOM ROW (decorative) ── */
 .tape-shelf__row-tapes--empty {
-  min-height: clamp(32px, 5vh, 56px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(6px, 0.8vw, 12px);
@@ -208,7 +207,9 @@
 }
 
 .tape-shelf__empty-slot-decoration {
-  border-radius: 3px;
+  /* Match the natural height of a cassette SVG in its slot */
+  aspect-ratio: 290 / 180;
+  border-radius: 4px;
   background:
     repeating-linear-gradient(
       90deg,
@@ -218,8 +219,8 @@
       transparent 12px
     ),
     linear-gradient(180deg, #0e0a06 0%, #090706 100%);
-  border: 1px dashed rgba(255,255,255,0.04);
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+  border: 1px dashed rgba(255,255,255,0.05);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
 }
 
 /* ── HAUNTED MODE ── */
