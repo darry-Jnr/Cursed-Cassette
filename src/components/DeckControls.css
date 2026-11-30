@@ -146,11 +146,39 @@
 }
 
 /* ── POWERED OFF ── */
-.deck-controls--off {
-  opacity: 0.3;
+/* Each button is individually disabled when power is off.
+   Transition to normal state over 300ms when powered on. */
+.deck-controls {
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.deck-btn {
+  transition:
+    color 0.3s ease,
+    background 0.1s ease,
+    border-color 0.3s ease,
+    opacity 0.3s ease,
+    filter 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* When power is off, every button gets this via the disabled attr */
+.deck-btn:disabled {
+  opacity: 0.22;
+  filter: saturate(0) brightness(0.55);
+  cursor: not-allowed;
   pointer-events: none;
-  filter: saturate(0.1) brightness(0.5);
-  transition: opacity 0.4s ease, filter 0.4s ease;
+  box-shadow: none;
+  color: #444;
+}
+
+/* Suppress all hover/active/glow on disabled buttons */
+.deck-btn:disabled:hover,
+.deck-btn:disabled:active {
+  background: linear-gradient(180deg, #303034 0%, #262628 100%);
+  border-color: #484848;
+  transform: none;
+  color: #444;
 }
 
 /* ── HAUNTED MODE ── */

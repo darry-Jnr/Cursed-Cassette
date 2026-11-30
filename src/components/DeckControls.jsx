@@ -1,39 +1,29 @@
 import './DeckControls.css';
 
-// DeckControls — chunky mechanical transport buttons for the deck.
-// Each button has a 3D pressed effect via CSS active state.
-
 const BUTTONS = [
-  { id: 'rewind',      label: '⏮',  text: 'REW',   action: 'onRewind',      requiresTape: true  },
-  { id: 'play',        label: '▶',  text: 'PLAY',  action: 'onPlay',        requiresTape: true  },
-  { id: 'pause',       label: '⏸',  text: 'PAUSE', action: 'onPause',       requiresTape: true  },
-  { id: 'stop',        label: '⏹',  text: 'STOP',  action: 'onStop',        requiresTape: true  },
-  { id: 'fastforward', label: '⏭',  text: 'FF',    action: 'onFastForward', requiresTape: true  },
-  { id: 'flip',        label: '⟳',  text: 'FLIP',  action: 'onFlipSide',    requiresTape: true  },
+  { id: 'rewind',      label: '⏮', text: 'REW',   action: 'onRewind',      requiresTape: true },
+  { id: 'play',        label: '▶', text: 'PLAY',  action: 'onPlay',        requiresTape: true },
+  { id: 'pause',       label: '⏸', text: 'PAUSE', action: 'onPause',       requiresTape: true },
+  { id: 'stop',        label: '⏹', text: 'STOP',  action: 'onStop',        requiresTape: true },
+  { id: 'fastforward', label: '⏭', text: 'FF',    action: 'onFastForward', requiresTape: true },
+  { id: 'flip',        label: '⟳', text: 'FLIP',  action: 'onFlipSide',    requiresTape: true },
 ];
 
 export default function DeckControls({
-  isPlaying,
-  hasTape,
-  isHaunted,
-  isPowered,
-  onPlay,
-  onPause,
-  onStop,
-  onRewind,
-  onFastForward,
-  onFlipSide,
+  isPlaying, hasTape, isHaunted, isPowered,
+  onPlay, onPause, onStop, onRewind, onFastForward, onFlipSide,
 }) {
   const handlers = { onPlay, onPause, onStop, onRewind, onFastForward, onFlipSide };
 
   return (
-    <div className={`deck-controls ${isHaunted ? 'deck-controls--haunted' : ''} ${!isPowered ? 'deck-controls--off' : ''}`}>
+    <div className={`deck-controls ${isHaunted ? 'deck-controls--haunted' : ''}`}>
       <div className="deck-controls__row">
         {BUTTONS.map((btn) => {
-          const disabled = btn.requiresTape && !hasTape;
+          // Disabled if: power off, or no tape when tape required
+          const disabled = !isPowered || (btn.requiresTape && !hasTape);
           const isActive =
             (btn.id === 'play'  &&  isPlaying) ||
-            (btn.id === 'pause' && !isPlaying && hasTape);
+            (btn.id === 'pause' && !isPlaying && hasTape && isPowered);
 
           return (
             <button
@@ -41,11 +31,11 @@ export default function DeckControls({
               className={[
                 'deck-btn',
                 `deck-btn--${btn.id}`,
-                isActive  ? 'deck-btn--active'   : '',
-                disabled  ? 'deck-btn--disabled'  : '',
+                isActive ? 'deck-btn--active'  : '',
+                disabled ? 'deck-btn--disabled' : '',
               ].join(' ')}
               onClick={disabled ? undefined : handlers[btn.action]}
-              disabled={disabled || !isPowered}
+              disabled={disabled}
               aria-label={btn.text}
               title={btn.text}
             >
@@ -55,8 +45,6 @@ export default function DeckControls({
           );
         })}
       </div>
-
-      {/* Rubber strip below buttons — decorative detail */}
       <div className="deck-controls__rubber-strip" />
     </div>
   );

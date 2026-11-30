@@ -41,10 +41,8 @@
   overflow: hidden;
   position: relative;
   min-width: 0;
-  /* Tape accent tint on border */
-  box-shadow:
-    inset 0 0 0 1px rgba(var(--tape-accent-rgb, 255,107,0), 0.08),
-    0 0 0 0 transparent;
+  /* no accent tint on border */
+  box-shadow: none;
 }
 
 /* Brushed metal texture */
@@ -146,12 +144,13 @@
   transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* OFF — amber standby */
+/* OFF — dark, barely visible */
 .cassette-deck__power-btn:not(.cassette-deck__power-btn--on):not(.cassette-deck__power-btn--booting)
   .cassette-deck__power-led {
-  background: #554400;
-  box-shadow: 0 0 5px rgba(180,100,0,0.5);
-  animation: ledAmberPulse 2s ease-in-out infinite;
+  background: #1a0a00;
+  border-color: #2a1500;
+  box-shadow: none;
+  animation: none;
 }
 
 @keyframes ledAmberPulse {
@@ -170,15 +169,29 @@
   50%       { box-shadow: 0 0 14px rgba(255,180,0,0.9); opacity: 0.7; }
 }
 
-/* ON — green */
+/* ON — red with subtle flicker */
 .cassette-deck__power-btn--on .cassette-deck__power-led {
-  background: #39ff14;
-  box-shadow: 0 0 8px rgba(57,255,20,0.7), 0 0 16px rgba(57,255,20,0.3);
+  background: #ff2200;
+  border-color: #cc1100;
+  box-shadow: 0 0 7px rgba(255,34,0,0.8), 0 0 14px rgba(255,34,0,0.3);
+  animation: ledRedFlicker 3s ease-in-out infinite;
 }
 
+@keyframes ledRedFlicker {
+  0%, 90%, 100% { box-shadow: 0 0 7px rgba(255,34,0,0.8), 0 0 14px rgba(255,34,0,0.3); opacity: 1; }
+  92%           { box-shadow: 0 0 3px rgba(255,34,0,0.4); opacity: 0.7; }
+  94%           { box-shadow: 0 0 7px rgba(255,34,0,0.8), 0 0 14px rgba(255,34,0,0.3); opacity: 1; }
+  97%           { box-shadow: 0 0 5px rgba(255,34,0,0.6); opacity: 0.85; }
+}
+
+/* ON — pressed-in look */
 .cassette-deck__power-btn--on {
-  color: #ccc;
-  border-color: #3a4a3a;
+  color: #bbb;
+  border-color: #333;
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.7);
+  background: linear-gradient(180deg, #1a1a1a 0%, #242424 100%);
 }
 
 /* ── PANEL OFF STATE ── */
@@ -325,9 +338,7 @@
 }
 
 .cassette-deck__tape-window--accent {
-  box-shadow:
-    inset 0 4px 16px rgba(0,0,0,0.95),
-    0 0 20px rgba(var(--tape-accent-rgb, 255,107,0), 0.1);
+  box-shadow: inset 0 4px 16px rgba(0,0,0,0.95);
 }
 
 /* Cassette inside the window */
