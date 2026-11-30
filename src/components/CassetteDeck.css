@@ -194,20 +194,17 @@
   background: linear-gradient(180deg, #1a1a1a 0%, #242424 100%);
 }
 
-/* ── PANEL OFF STATE — solid dark, contents invisible ── */
+/* ── PANEL OFF STATE — full layout stays, everything dead and dim ──
+   No overlays. No hiding. Just desaturated, low brightness, no interaction.
+   Transitions to normal in 300ms when powered on.                        */
 .cassette-deck__panel--off {
-  position: relative;
+  filter: saturate(0) brightness(0.35);
   pointer-events: none;
+  transition: filter 0.3s ease;
 }
 
-/* Dark overlay covers the panel contents completely */
-.cassette-deck__panel--off::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #161618;
-  z-index: 10;
-  pointer-events: none;
+.cassette-deck__panel {
+  transition: filter 0.3s ease;
 }
 
 /* ── MAIN PANEL ── */

@@ -139,7 +139,7 @@ export default function CassetteDeck({
           {/* Centre */}
           <div className="cassette-deck__window-section">
 
-            {/* LCD */}
+            {/* LCD — always visible, blank when off */}
             <div className={`cassette-deck__lcd ${isBooting ? 'cassette-deck__lcd--booting' : ''}`}>
               {isBooting ? (
                 <div className="cassette-deck__lcd-text cassette-deck__lcd-text--boot">{bootMessage}</div>
@@ -148,7 +148,7 @@ export default function CassetteDeck({
                   {displayText.repeat(3)}
                 </div>
               ) : (
-                <div className="cassette-deck__lcd-text cassette-deck__lcd-text--off">■ ■ ■</div>
+                <div className="cassette-deck__lcd-text cassette-deck__lcd-text--off">&nbsp;</div>
               )}
             </div>
 
@@ -168,18 +168,13 @@ export default function CassetteDeck({
                 />
               ) : (
                 <div className="cassette-deck__empty-slot">
-                  <span>{powered ? 'INSERT TAPE' : '· · ·'}</span>
+                  <span>INSERT TAPE</span>
                 </div>
               )}
               <div className="cassette-deck__window-screw cassette-deck__window-screw--tl" />
               <div className="cassette-deck__window-screw cassette-deck__window-screw--tr" />
               <div className="cassette-deck__window-screw cassette-deck__window-screw--bl" />
               <div className="cassette-deck__window-screw cassette-deck__window-screw--br" />
-              {!isPowered && !isBooting && (
-                <div className="cassette-deck__power-overlay">
-                  <span className="cassette-deck__power-overlay-text">POWER OFF</span>
-                </div>
-              )}
             </div>
 
             {/* Track info */}
@@ -258,7 +253,7 @@ function VUMeter({ isPlaying, isHaunted, isPowered }) {
 
   useEffect(() => {
     if (!isPlaying || !isPowered) {
-      setBars(Array(8).fill(isPowered ? 0.05 : 0));
+      setBars(Array(8).fill(0.04));
       return;
     }
     const id = setInterval(() => {

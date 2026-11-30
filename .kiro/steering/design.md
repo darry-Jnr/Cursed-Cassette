@@ -65,5 +65,6 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - .kiro directory must never be in .gitignore
 - All audio through Tone.js only
 - Off state = gray and disabled. Controls must have cursor: not-allowed, no hover, no glow, disabled attribute set.
+- Off state keeps the full layout visible, dark and disabled. Never hide controls when power is off.
 - Power LED red when on (not green). Amber when off/standby.
 - No colored glows behind cassettes — neither on the shelf nor inside the deck window.
