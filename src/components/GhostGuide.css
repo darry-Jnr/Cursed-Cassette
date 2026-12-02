@@ -1,0 +1,307 @@
+.ghost-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  z-index: 50;
+  pointer-events: none;
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  will-change: transform;
+}
+
+.ghost-guide--fading {
+  opacity: 0;
+}
+
+.ghost-guide--home,
+.ghost-guide--at-power {
+  transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.ghost-guide--reduce-motion {
+  transition: opacity 180ms ease !important;
+}
+
+.ghost-guide__sprite {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(57, 255, 20, 0.35));
+}
+
+.ghost-guide__sprite--bob {
+  animation: ghostBob 1.6s ease-in-out infinite;
+}
+
+@keyframes ghostBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ── BASE BUBBLE ── */
+.ghost-guide__bubble {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  top: auto;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ghost-guide__bubble--left {
+  left: auto;
+  right: 32px;
+}
+
+.ghost-guide__bubble--below {
+  top: 32px;
+  bottom: auto;
+}
+
+.ghost-guide__bubble-text {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0.3px;
+}
+
+/* ── LABEL: cassette label / cream paper ── */
+.ghost-guide__bubble--label {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 14px,
+      rgba(120, 80, 40, 0.12) 14px,
+      rgba(120, 80, 40, 0.12) 15px
+    ),
+    linear-gradient(180deg, #f5e6c8 0%, #ecd9b3 100%);
+  color: #2b1a10;
+  border: 1px solid rgba(90, 55, 20, 0.35);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  border-radius: 3px;
+}
+
+.ghost-guide__bubble--label::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed rgba(120, 70, 20, 0.35);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.ghost-guide__bubble--label::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: #efdcb8;
+  border-right: 1px solid rgba(90, 55, 20, 0.35);
+  border-bottom: 1px solid rgba(90, 55, 20, 0.35);
+  transform: rotate(45deg);
+}
+
+.ghost-guide__bubble--label.ghost-guide__bubble--left::after {
+  left: auto;
+  right: 14px;
+}
+
+.ghost-guide__bubble--label.ghost-guide__bubble--below::after {
+  bottom: auto;
+  top: -6px;
+  border-right: none;
+  border-bottom: none;
+  border-left: 1px solid rgba(90, 55, 20, 0.35);
+  border-top: 1px solid rgba(90, 55, 20, 0.35);
+}
+
+.ghost-guide__bubble--label .ghost-guide__bubble-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.8px;
+  color: #2b1a10;
+}
+
+/* ── WHISPER: dashed, small, faint ── */
+.ghost-guide__bubble--whisper {
+  background: rgba(10, 15, 10, 0.35);
+  border: 1px dashed rgba(57, 255, 20, 0.35);
+  color: rgba(215, 255, 208, 0.72);
+  border-radius: 10px;
+  padding: 5px 9px;
+  box-shadow: none;
+}
+
+.ghost-guide__bubble--whisper .ghost-guide__bubble-text {
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  letter-spacing: 0.4px;
+  opacity: 0.85;
+}
+
+/* ── SHOUT: spiky burst, red accent ── */
+.ghost-guide__bubble--shout {
+  background: linear-gradient(180deg, #3a1208 0%, #240a06 100%);
+  color: #fff0e8;
+  border: none;
+  border-radius: 0;
+  padding: 10px 14px;
+  clip-path: polygon(
+    6% 18%, 14% 18%, 18% 4%, 24% 18%, 36% 18%, 40% 2%, 46% 18%, 58% 18%,
+    63% 4%, 68% 18%, 80% 18%, 86% 6%, 90% 20%, 98% 24%, 92% 36%, 98% 46%,
+    92% 56%, 98% 70%, 90% 76%, 84% 94%, 76% 80%, 64% 80%, 58% 96%, 52% 80%,
+    40% 80%, 34% 96%, 28% 80%, 16% 80%, 10% 94%, 8% 76%, 2% 70%, 8% 56%,
+    2% 44%, 8% 34%, 2% 24%
+  );
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+  filter: drop-shadow(0 0 8px rgba(255, 34, 0, 0.45));
+}
+
+.ghost-guide__bubble--shout .ghost-guide__bubble-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: #ffe7de;
+  text-shadow: 0 0 8px rgba(255, 60, 30, 0.5);
+}
+
+/* ── THOUGHT: cloud with trailing circles ── */
+.ghost-guide__bubble--thought {
+  background: rgba(16, 28, 18, 0.94);
+  color: #d7ffd0;
+  border: 1px solid rgba(57, 255, 20, 0.3);
+  border-radius: 18px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+
+.ghost-guide__bubble--thought::before,
+.ghost-guide__bubble--thought::after {
+  content: '';
+  position: absolute;
+  background: rgba(16, 28, 18, 0.94);
+  border: 1px solid rgba(57, 255, 20, 0.3);
+  border-radius: 50%;
+}
+
+.ghost-guide__bubble--thought::before {
+  width: 10px;
+  height: 10px;
+  left: -10px;
+  bottom: 6px;
+}
+
+.ghost-guide__bubble--thought::after {
+  width: 6px;
+  height: 6px;
+  left: -18px;
+  bottom: 2px;
+}
+
+.ghost-guide__bubble--thought.ghost-guide__bubble--left::before {
+  left: auto;
+  right: -10px;
+}
+
+.ghost-guide__bubble--thought.ghost-guide__bubble--left::after {
+  left: auto;
+  right: -18px;
+}
+
+.ghost-guide__bubble--thought .ghost-guide__bubble-text {
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: #dfffe0;
+}
+
+/* ── TICKER: dark box, green mono, scanlines ── */
+.ghost-guide__bubble--ticker {
+  background: #071207;
+  color: #39ff14;
+  border: 1px solid rgba(57, 255, 20, 0.45);
+  border-radius: 2px;
+  padding: 6px 10px;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.08), 0 3px 10px rgba(0,0,0,0.4);
+  overflow: hidden;
+}
+
+.ghost-guide__bubble--ticker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(57, 255, 20, 0.07) 2px,
+    rgba(57, 255, 20, 0.07) 4px
+  );
+  pointer-events: none;
+}
+
+.ghost-guide__bubble--ticker .ghost-guide__bubble-text {
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  color: #39ff14;
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.45);
+}
+
+/* ── GLITCH: flickering text with RGB split ── */
+.ghost-guide__bubble--glitch .ghost-guide__bubble-text {
+  animation: ghostTextGlitch 0.22s steps(2, end) infinite;
+  text-shadow:
+    -1px 0 rgba(255, 0, 0, 0.55),
+    1px 0 rgba(0, 255, 255, 0.45);
+}
+
+@keyframes ghostTextGlitch {
+  0% { transform: translate(0, 0); opacity: 1; }
+  25% { transform: translate(-1px, 0); opacity: 0.92; }
+  50% { transform: translate(1px, 0); opacity: 1; }
+  75% { transform: translate(0, -1px); opacity: 0.95; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* Glitch can layer over shout */
+.ghost-guide__bubble--shout.ghost-guide__bubble--glitch {
+  filter: drop-shadow(0 0 10px rgba(255, 34, 0, 0.55));
+}
+
+.ghost-guide__bubble--shout.ghost-guide__bubble--glitch .ghost-guide__bubble-text {
+  color: #fff0e8;
+  text-shadow:
+    -1px 0 rgba(255, 0, 0, 0.7),
+    1px 0 rgba(57, 255, 20, 0.35),
+    0 0 8px rgba(255, 60, 30, 0.5);
+}
+
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  .ghost-guide,
+  .ghost-guide--home,
+  .ghost-guide--at-power {
+    transition: opacity 180ms ease !important;
+  }
+  .ghost-guide__sprite--bob {
+    animation: none !important;
+  }
+  .ghost-guide__bubble--glitch .ghost-guide__bubble-text {
+    animation: none !important;
+    text-shadow: none;
+  }
+}

@@ -63,7 +63,7 @@ body {
 /* ── CENTERED WRAPPER ── */
 .app-wrapper {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1800px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -117,18 +117,17 @@ body {
 
 .haunted .app-subtitle { color: rgba(57,255,20,0.5); }
 
-/* ── MAIN TWO-COLUMN LAYOUT ── */
+/* ── MAIN THREE-COLUMN LAYOUT ── */
 .app-main {
   width: 100%;
   display: grid;
-  /* shelf ~26%, gap 20px, deck fills rest. min-width:0 prevents overflow */
-  grid-template-columns: clamp(220px, 26%, 360px) 1fr;
+  grid-template-columns: clamp(220px, 24%, 340px) minmax(0, 1fr) 340px;
   gap: 20px;
   align-items: stretch;
   min-width: 0;
 }
 
-/* Left panel — shelf, sticky so it stays visible on scroll */
+/* Left panel — shelf */
 .app-shelf-panel {
   min-width: 0;
   display: flex;
@@ -136,12 +135,19 @@ body {
   margin-left: -10px;
 }
 
-/* Right panel — deck */
+/* Middle panel — deck */
 .app-deck-panel {
-  min-width: 0;        /* KEY: prevents grid child overflow */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Right panel — tape press */
+.app-press-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ── FILM GRAIN OVERLAY ── */
@@ -201,14 +207,38 @@ body {
   );
 }
 
+/* ── BELOW 1400px: press panel below deck ── */
+@media (max-width: 1400px) {
+  .app-main {
+    grid-template-columns: clamp(220px, 28%, 340px) minmax(0, 1fr);
+    grid-template-areas:
+      "shelf deck"
+      "press press";
+    align-items: start;
+  }
+  .app-shelf-panel { grid-area: shelf; margin-left: 0; }
+  .app-deck-panel  { grid-area: deck; }
+  .app-press-panel { grid-area: press; }
+}
+
 /* ── TABLET ── */
 @media (max-width: 900px) {
   .app-main {
     grid-template-columns: 1fr;
-    max-width: 600px;
+    grid-template-areas:
+      "deck"
+      "shelf"
+      "press";
+    max-width: 700px;
     margin: 0 auto;
   }
+  .app-shelf-panel,
+  .app-deck-panel,
+  .app-press-panel { grid-area: auto; }
   .app-shelf-panel { margin-left: 0; }
+  .app-deck-panel { grid-area: deck; }
+  .app-shelf-panel { grid-area: shelf; }
+  .app-press-panel { grid-area: press; }
 }
 
 /* ── MOBILE ── */

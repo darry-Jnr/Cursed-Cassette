@@ -2,11 +2,15 @@ import { useState } from 'react';
 import CassetteTape from './CassetteTape';
 import './TapeShelf.css';
 
-export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect }) {
+export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect, isPowered = true, onBlockedAction }) {
   const [pickingUp, setPickingUp] = useState(null);
 
   function handleTapeClick(tape) {
     if (tape.id === loadedTapeId || pickingUp) return;
+    if (!isPowered) {
+      onBlockedAction?.();
+      return;
+    }
     setPickingUp(tape.id);
     setTimeout(() => {
       setPickingUp(null);

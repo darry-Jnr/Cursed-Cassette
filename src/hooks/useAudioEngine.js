@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Tone from 'tone';
 import { getSideTracks } from '../data/tapes';
+import { getAudioBlob } from '../utils/audioStore';
 
 // useAudioEngine — wraps Tone.js for all playback.
 // Handles track loading, play/pause/stop/rewind/ff,
@@ -22,6 +23,9 @@ export function useAudioEngine() {
   const noiseGainRef   = useRef(null);  // Tone.Gain — hiss volume
   const pitchRef       = useRef(null);  // Tone.PitchShift — haunted mode
   const vibratoRef     = useRef(null);  // Tone.Vibrato — haunted mode
+  const lowpassRef     = useRef(null);  // Tone.Filter — corruption lowpass
+  const dropoutGainRef = useRef(null);  // Tone.Gain — dropouts
+  const dropoutTimerRef = useRef(null);
   const progressRef    = useRef(null);  // rAF id for progress tracking
   const startTimeRef   = useRef(0);     // Tone.now() when play started
   const offsetRef      = useRef(0);     // seconds into track when resumed
@@ -30,6 +34,7 @@ export function useAudioEngine() {
   const trackIndexRef  = useRef(0);
   const tapeRef        = useRef(null);
   const hauntedRef     = useRef(false);
+  const corruptionRef  = useRef(0);
 
   // Keep refs in sync with state
   useEffect(() => { sideRef.current = side; }, [side]);
@@ -38,38 +43,112 @@ export function useAudioEngine() {
   useEffect(() => { hauntedRef.current = isHaunted; }, [isHaunted]);
 
   // ── Build the audio chain ──
-  // Player → PitchShift → Vibrato → Gain(master) → Destination
+  // Player → Lowpass → PitchShift → Vibrato(wow/flutter) → DropoutGain → Destination
   // Noise → NoiseGain → Destination (always on while tape is loaded)
   useEffect(() => {
-    // Cassette hiss noise (always present while tape is loaded)
     const noiseGain = new Tone.Gain(0).toDestination();
     const noise = new Tone.Noise('pink').connect(noiseGain);
 
-    // Haunted effects chain
-    const vibrato = new Tone.Vibrato({ frequency: 3, depth: 0.08 }).toDestination();
-    const pitch   = new Tone.PitchShift({ pitch: -1 }).connect(vibrato);
-
-    // Player output goes through the effects chain
-    const player  = new Tone.Player().connect(pitch);
-    player.loop = true; // tracks are loops — cycle until stop/eject
+    const dropoutGain = new Tone.Gain(1).toDestination();
+    const vibrato = new Tone.Vibrato({ frequency: 0.2, depth: 0 }).connect(dropoutGain);
+    const pitch   = new Tone.PitchShift({ pitch: 0 }).connect(vibrato);
+    const lowpass = new Tone.Filter(20000, 'lowpass').connect(pitch);
+    const player  = new Tone.Player().connect(lowpass);
+    player.loop = true;
 
     noiseRef.current    = noise;
     noiseGainRef.current = noiseGain;
     pitchRef.current    = pitch;
     vibratoRef.current  = vibrato;
+    lowpassRef.current  = lowpass;
+    dropoutGainRef.current = dropoutGain;
     playerRef.current   = player;
 
     return () => {
       cancelAnimationFrame(progressRef.current);
-      player.stop();
+      if (dropoutTimerRef.current) { clearTimeout(dropoutTimerRef.current); dropoutTimerRef.current = null; }
+      try { player.stop(); } catch { /* ignore */ }
       player.dispose();
-      noise.stop();
+      try { noise.stop(); } catch { /* ignore */ }
       noise.dispose();
       noiseGain.dispose();
+      lowpass.dispose();
       pitch.dispose();
       vibrato.dispose();
+      dropoutGain.dispose();
     };
   }, []);
+
+  const clearDropouts = useCallback(() => {
+    if (dropoutTimerRef.current) {
+      clearTimeout(dropoutTimerRef.current);
+      dropoutTimerRef.current = null;
+    }
+    const g = dropoutGainRef.current;
+    if (g) {
+      try { g.gain.cancelScheduledValues(Tone.now()); g.gain.rampTo(1, 0.05); } catch { /* ignore */ }
+    }
+  }, []);
+
+  const applyCorruptionEffects = useCallback((tape, playing) => {
+    const corruption = Math.max(0, Math.min(100, Number(tape?.corruption) || 0)) / 100;
+    corruptionRef.current = corruption;
+    const isUserAudio = tape?.isCustom && tape?.audioSource && tape.audioSource !== 'generated';
+    const amount = isUserAudio ? corruption : 0;
+
+    const lowpass = lowpassRef.current;
+    const vibrato = vibratoRef.current;
+    const noiseGain = noiseGainRef.current;
+
+    if (lowpass) {
+      const cutoff = 20000 - amount * 17000; // 20kHz down to 3kHz
+      try { lowpass.frequency.rampTo(cutoff, 0.2); } catch { /* ignore */ }
+    }
+
+    if (vibrato) {
+      const wowFreq = 0.2 + amount * 5.5;
+      const wowDepth = amount * 0.015;
+      const haunted = hauntedRef.current;
+      try {
+        vibrato.frequency.value = haunted ? Math.max(3, wowFreq) : wowFreq;
+        vibrato.depth.value = haunted ? Math.max(0.08, wowDepth) : wowDepth;
+      } catch { /* ignore */ }
+    }
+
+    if (noiseGain) {
+      const haunted = hauntedRef.current;
+      const base = playing ? (haunted ? 0.025 : 0.012) : (tape ? 0.004 : 0);
+      const hiss = base + amount * (playing ? 0.08 : 0.02);
+      try { noiseGain.gain.rampTo(Math.min(0.14, hiss), 0.25); } catch { /* ignore */ }
+    }
+
+    clearDropouts();
+    if (playing && amount > 0.03) {
+      const schedule = () => {
+        const t = tapeRef.current;
+        const a = Math.max(0, Math.min(100, Number(t?.corruption) || 0)) / 100;
+        const isUA = t?.isCustom && t?.audioSource && t.audioSource !== 'generated';
+        if (!isUA || a <= 0.03 || !playerRef.current || playerRef.current.state !== 'started') return;
+        const gap = 900 + Math.random() * (2200 - a * 1400);
+        dropoutTimerRef.current = setTimeout(() => {
+          const g = dropoutGainRef.current;
+          const p = playerRef.current;
+          if (!g || !p || p.state !== 'started') { schedule(); return; }
+          const dip = Math.min(0.85, 0.15 + a * 0.7);
+          const dur = 0.05 + Math.random() * (0.08 + a * 0.25);
+          try {
+            const now = Tone.now();
+            g.gain.cancelScheduledValues(now);
+            g.gain.setValueAtTime(1, now);
+            g.gain.linearRampToValueAtTime(1 - dip, now + 0.02);
+            g.gain.linearRampToValueAtTime(1, now + dur);
+          } catch { /* ignore */ }
+          schedule();
+        }, gap);
+      };
+      schedule();
+    }
+  }, [clearDropouts]);
 
   // ── Load a track into the player ──
   const loadTrack = useCallback(async (tape, trackSide, trackIdx) => {
@@ -83,16 +162,35 @@ export function useAudioEngine() {
     setIsLoading(true);
     try {
       await Tone.start(); // unlock AudioContext on first gesture
-      await player.load(`/tracks/${track.file}`);
-      durationRef.current = track.duration;
-      offsetRef.current   = 0;
+      if (track.generated) {
+        const buffer = await generateTrackBuffer(tape, trackSide, trackIdx);
+        player.buffer = buffer;
+        durationRef.current = buffer.duration || track.duration || 12;
+      } else if (track.audioId || (tape?.isCustom && tape?.audioSource && tape.audioSource !== 'generated')) {
+        const audioId = track.audioId || tape.audioId;
+        const blob = audioId ? await getAudioBlob(audioId) : null;
+        if (!blob) throw new Error('Audio blob missing');
+        const url = URL.createObjectURL(blob);
+        try {
+          await player.load(url);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+        durationRef.current = player.buffer?.duration || track.duration || tape?.audioDuration || 12;
+      } else {
+        await player.load(`/tracks/${track.file}`);
+        durationRef.current = track.duration;
+      }
+      offsetRef.current = 0;
+      applyCorruptionEffects(tape, false);
     } catch (err) {
-      console.warn(`Could not load track: /tracks/${track.file}`, err);
-      // Still set duration from metadata so UI works without files
-      durationRef.current = track.duration;
+      console.warn(`Could not load track`, err);
+      durationRef.current = track.duration || tape?.audioDuration || 12;
+      offsetRef.current = 0;
+      applyCorruptionEffects(tape, false);
     }
     setIsLoading(false);
-  }, []);
+  }, [applyCorruptionEffects]);
 
   // ── Progress tracking via requestAnimationFrame ──
   function startProgressTracking() {
@@ -117,31 +215,6 @@ export function useAudioEngine() {
     progressRef.current = requestAnimationFrame(tick);
   }
 
-  // ── Advance to next track on the current side ──
-  function advanceTrack() {
-    const tape   = tapeRef.current;
-    const side   = sideRef.current;
-    const idx    = trackIndexRef.current;
-    if (!tape) return;
-
-    const tracks = getSideTracks(tape, side);
-    const next   = idx + 1;
-
-    if (next < tracks.length) {
-      setTrackIndex(next);
-      trackIndexRef.current = next;
-      offsetRef.current = 0;
-      _playTrack(tape, side, next);
-    } else {
-      // End of side — stop
-      setIsPlaying(false);
-      setProgress(1);
-      cancelAnimationFrame(progressRef.current);
-      playerRef.current?.stop();
-      startHiss(false);
-    }
-  }
-
   // ── Internal play ──
   async function _playTrack(tape, side, idx) {
     const player = playerRef.current;
@@ -164,6 +237,7 @@ export function useAudioEngine() {
     startTimeRef.current = Tone.now();
     setIsPlaying(true);
     startHiss(true);
+    applyCorruptionEffects(tape, true);
     startProgressTracking();
   }
 
@@ -199,12 +273,10 @@ export function useAudioEngine() {
 
     await loadTrack(tape, 'A', 0);
 
-    // Start quiet idle hiss
     const noise     = noiseRef.current;
     const noiseGain = noiseGainRef.current;
-    if (noise && noiseGain) {
-      noiseGain.gain.rampTo(0.004, 0.3);
-      if (noise.state !== 'started') noise.start();
+    if (noise && noiseGain && noise.state !== 'started') {
+      try { noise.start(); } catch { /* ignore */ }
     }
   }, [loadTrack]);
 
@@ -224,11 +296,12 @@ export function useAudioEngine() {
       startTimeRef.current = Tone.now();
       setIsPlaying(true);
       startHiss(true);
+      applyCorruptionEffects(tape, true);
       startProgressTracking();
     } else {
       await _playTrack(tape, sideRef.current, trackIndexRef.current);
     }
-  }, [isPlaying]);
+  }, [isPlaying, _playTrack, applyCorruptionEffects]);
 
   const pause = useCallback(() => {
     if (!isPlaying) return;
@@ -240,23 +313,27 @@ export function useAudioEngine() {
       const elapsed = Tone.now() - startTimeRef.current;
       const rate    = hauntedRef.current ? 0.85 : 1;
       offsetRef.current += elapsed * rate;
-      try { player.stop(); } catch (_) {}
+      try { player.stop(); } catch { /* ignore */ }
     }
 
     setIsPlaying(false);
     startHiss(false);
-  }, [isPlaying]);
+    clearDropouts();
+    applyCorruptionEffects(tapeRef.current, false);
+  }, [isPlaying, applyCorruptionEffects, clearDropouts]);
 
   const stop = useCallback(() => {
     cancelAnimationFrame(progressRef.current);
-    try { playerRef.current?.stop(); } catch (_) {}
+    try { playerRef.current?.stop(); } catch { /* ignore */ }
+    clearDropouts();
     offsetRef.current = 0;
     setIsPlaying(false);
     setProgress(0);
     setTrackIndex(0);
     trackIndexRef.current = 0;
     startHiss(false);
-  }, []);
+    applyCorruptionEffects(tapeRef.current, false);
+  }, [applyCorruptionEffects, clearDropouts]);
 
   const rewind = useCallback(() => {
     const wasPlaying = isPlaying;
@@ -285,7 +362,8 @@ export function useAudioEngine() {
 
   const flipSide = useCallback(() => {
     cancelAnimationFrame(progressRef.current);
-    try { playerRef.current?.stop(); } catch (_) {}
+    try { playerRef.current?.stop(); } catch { /* ignore */ }
+    clearDropouts();
     offsetRef.current = 0;
 
     const newSide = sideRef.current === 'A' ? 'B' : 'A';
@@ -300,16 +378,18 @@ export function useAudioEngine() {
       loadTrack(tapeRef.current, newSide, 0);
     }
     startHiss(false);
-  }, [loadTrack]);
+    applyCorruptionEffects(tapeRef.current, false);
+  }, [loadTrack, applyCorruptionEffects, clearDropouts]);
 
   const eject = useCallback(() => {
     cancelAnimationFrame(progressRef.current);
-    try { playerRef.current?.stop(); } catch (_) {}
+    try { playerRef.current?.stop(); } catch { /* ignore */ }
+    clearDropouts();
 
     const noiseGain = noiseGainRef.current;
     const noise     = noiseRef.current;
     if (noiseGain) noiseGain.gain.rampTo(0, 0.3);
-    setTimeout(() => { try { noise?.stop(); } catch (_) {} }, 400);
+    setTimeout(() => { try { noise?.stop(); } catch { /* ignore */ } }, 400);
 
     offsetRef.current = 0;
     setLoadedTape(null);
@@ -318,38 +398,20 @@ export function useAudioEngine() {
     setProgress(0);
     setSide('A');
     setTrackIndex(0);
-  }, []);
+    applyCorruptionEffects(null, false);
+  }, [applyCorruptionEffects, clearDropouts]);
 
   const toggleHaunted = useCallback(() => {
     const next = !hauntedRef.current;
     setIsHaunted(next);
     hauntedRef.current = next;
 
-    const player  = playerRef.current;
-    const pitch   = pitchRef.current;
-    const vibrato = vibratoRef.current;
-    const noiseGain = noiseGainRef.current;
-
-    if (next) {
-      // Enable haunted effects
-      if (player) player.playbackRate = 0.85;
-      if (pitch)  pitch.pitch = -1;
-      if (vibrato) {
-        vibrato.frequency.value = 3;
-        vibrato.depth.value = 0.08;
-      }
-      if (noiseGain && isPlaying) noiseGain.gain.rampTo(0.025, 0.4);
-    } else {
-      // Disable haunted effects
-      if (player) player.playbackRate = 1;
-      if (pitch)  pitch.pitch = 0;
-      if (vibrato) {
-        vibrato.frequency.value = 0;
-        vibrato.depth.value = 0;
-      }
-      if (noiseGain && isPlaying) noiseGain.gain.rampTo(0.012, 0.4);
-    }
-  }, [isPlaying]);
+    const player = playerRef.current;
+    const pitch = pitchRef.current;
+    if (player) player.playbackRate = next ? 0.85 : 1;
+    if (pitch) pitch.pitch = next ? -1 : 0;
+    applyCorruptionEffects(tapeRef.current, isPlaying);
+  }, [isPlaying, applyCorruptionEffects]);
 
   return {
     // State

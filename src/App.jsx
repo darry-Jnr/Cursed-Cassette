@@ -1,13 +1,55 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import TapeShelf from './components/TapeShelf'
 import CassetteDeck from './components/CassetteDeck'
+import TapePressPanel from './components/TapePressPanel'
 import { useAudioEngine } from './hooks/useAudioEngine'
 import { TAPES } from './data/tapes'
+import { loadCustomTapes, saveCustomTapes, upsertCustomTape } from './utils/customTapes'
+import { readTapeMemory, stopGhostVoice } from './utils/ghostVoice'
 import './App.css'
 
 function App() {
   const engine = useAudioEngine()
+  const [deckPowered, setDeckPowered] = useState(false)
+  const [deckWakeSignal, setDeckWakeSignal] = useState(0)
+  const [customTapes, setCustomTapes] = useState(() => loadCustomTapes())
+  const [ghostEvent, setGhostEvent] = useState(null)
+  const lastVoiceTapeRef = useRef('')
 
-  // Pass the loaded tape's accent color as a CSS variable on the deck panel
+  useEffect(() => {
+    saveCustomTapes(customTapes)
+  }, [customTapes])
+
+  useEffect(() => {
+    const tape = engine.loadedTape
+    if (!engine.isPlaying || !tape?.isCustom || !tape.memory) {
+      stopGhostVoice()
+      if (!engine.isPlaying) lastVoiceTapeRef.current = ''
+      return
+    }
+    if (lastVoiceTapeRef.current === tape.id) return
+    lastVoiceTapeRef.current = tape.id
+    readTapeMemory(tape)
+  }, [engine.isPlaying, engine.loadedTape])
+
+  const allTapes = useMemo(() => [...TAPES, ...customTapes], [customTapes])
+
+  const triggerDeckWake = useCallback(() => {
+    setDeckWakeSignal((n) => n + 1)
+  }, [])
+
+  const handleCreateTape = useCallback((tape) => {
+    setCustomTapes((prev) => upsertCustomTape(prev, tape))
+  }, [])
+
+  const handleImportTape = useCallback((tape) => {
+    setCustomTapes((prev) => upsertCustomTape(prev, tape))
+  }, [])
+
+  const handleGhostMessage = useCallback((msg) => {
+    setGhostEvent({ id: Date.now() + Math.random(), ...msg })
+  }, [])
+
   const accentColor = engine.loadedTape?.colors?.labelAccent ?? '#ff6b00'
 
   return (
@@ -24,9 +66,11 @@ function App() {
         <main className="app-main">
           <aside className="app-shelf-panel">
             <TapeShelf
-              tapes={TAPES}
+              tapes={allTapes}
               loadedTapeId={engine.loadedTape?.id ?? null}
+              isPowered={deckPowered}
               onTapeSelect={engine.loadTape}
+              onBlockedAction={triggerDeckWake}
             />
           </aside>
 
@@ -49,8 +93,22 @@ function App() {
               onFlipSide={engine.flipSide}
               onEject={engine.eject}
               onHauntedToggle={engine.toggleHaunted}
+              onPowerChange={setDeckPowered}
+              wakeSignal={deckWakeSignal}
+              ghostEvent={ghostEvent}
             />
           </section>
+
+          <aside className="app-press-panel">
+            <TapePressPanel
+              isPowered={deckPowered}
+              customTapes={customTapes}
+              onCreateTape={handleCreateTape}
+              onImportTape={handleImportTape}
+              onBlockedAction={triggerDeckWake}
+              onGhostMessage={handleGhostMessage}
+            />
+          </aside>
         </main>
       </div>
     </div>

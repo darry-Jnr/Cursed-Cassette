@@ -59,7 +59,6 @@ export default function CassetteTape({
   className = '',
 }) {
   const { colors, title } = tape;
-  const reelAnimDuration = isPlaying ? '1.8s' : '0s';
   const reelAnimName = side === 'A' ? 'spinCW' : 'spinCCW';
 
   // Left reel spins faster as it empties (side A), right fills

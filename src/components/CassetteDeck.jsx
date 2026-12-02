@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import CassetteTape from './CassetteTape';
 import DeckControls from './DeckControls';
+import GhostGuide from './GhostGuide';
 import './CassetteDeck.css';
 
 const BOOT_MESSAGES = [
@@ -22,13 +23,24 @@ export default function CassetteDeck({
   tape, isPlaying, isHaunted, progress,
   side, currentTrackIndex,
   onPlay, onPause, onStop, onRewind, onFastForward, onFlipSide, onEject, onHauntedToggle,
+  onPowerChange,
+  wakeSignal = 0,
+  ghostEvent = null,
 }) {
   const [isPowered, setIsPowered]     = useState(false);
   const [isBooting, setIsBooting]     = useState(false);
   const [bootMessage, setBootMessage] = useState('');
   const [ledPulse, setLedPulse]       = useState(false);
   const [scrollPos, setScrollPos]     = useState(0);
+  const [internalWake, setInternalWake] = useState(0);
   const bootTimerRef                  = useRef(null);
+  const deckRef                       = useRef(null);
+  const powerBtnRef                   = useRef(null);
+  const homeRef                       = useRef(null);
+
+  useEffect(() => {
+    onPowerChange?.(isPowered && !isBooting);
+  }, [isPowered, isBooting, onPowerChange]);
 
   // ── Power on/off ──
   const powerOn = useCallback(() => {
@@ -61,6 +73,17 @@ export default function CassetteDeck({
   useEffect(() => () => clearInterval(bootTimerRef.current), []);
 
   const powered = isPowered && !isBooting;
+  const combinedWake = (wakeSignal || 0) + internalWake;
+
+  const triggerWake = useCallback(() => {
+    if (!isPowered) setInternalWake((n) => n + 1);
+  }, [isPowered]);
+
+  const handleDeckMouseDownCapture = useCallback((e) => {
+    if (isPowered) return;
+    if (powerBtnRef.current?.contains(e.target)) return;
+    triggerWake();
+  }, [isPowered, triggerWake]);
 
   // ── Current track ──
   const currentTrack = tape
@@ -77,28 +100,36 @@ export default function CassetteDeck({
     ? `${tape.title}  ·  SIDE ${side}  ·  ${currentTrack?.title ?? '---'}     `
     : '--- INSERT TAPE ---     ';
 
+  const scrollActive = powered && !!tape;
   useEffect(() => {
-    if (!powered || !tape) { setScrollPos(0); return; }
+    if (!scrollActive) return undefined;
     const id = setInterval(() => {
       setScrollPos(p => (p + 1) % (displayText.length * 10));
     }, isHaunted ? 80 : 50);
     return () => clearInterval(id);
-  }, [powered, tape, displayText, isHaunted]);
+  }, [scrollActive, displayText, isHaunted]);
+  const displayScrollPos = scrollActive ? scrollPos : 0;
 
   // ── LED pulse ──
+  const ledActive = isPlaying && powered;
   useEffect(() => {
-    if (!isPlaying || !powered) { setLedPulse(false); return; }
+    if (!ledActive) return undefined;
     const id = setInterval(() => setLedPulse(p => !p), isHaunted ? 300 : 500);
     return () => clearInterval(id);
-  }, [isPlaying, powered, isHaunted]);
+  }, [ledActive, isHaunted]);
+  const displayLedPulse = ledActive ? ledPulse : false;
 
   return (
-    <div className={[
-      'cassette-deck',
-      isHaunted ? 'cassette-deck--haunted' : '',
-      isPowered ? 'cassette-deck--on'      : '',
-      isBooting ? 'cassette-deck--booting' : '',
-    ].join(' ')}>
+    <div
+      ref={deckRef}
+      onMouseDownCapture={handleDeckMouseDownCapture}
+      className={[
+        'cassette-deck',
+        isHaunted ? 'cassette-deck--haunted' : '',
+        isPowered ? 'cassette-deck--on'      : '',
+        isBooting ? 'cassette-deck--booting' : '',
+      ].join(' ')}
+    >
 
       <div className="cassette-deck__top-face" />
       <div className="cassette-deck__left-face" />
@@ -112,6 +143,7 @@ export default function CassetteDeck({
 
           <div className="cassette-deck__power-wrap">
             <button
+              ref={powerBtnRef}
               className={[
                 'cassette-deck__power-btn',
                 isPowered ? 'cassette-deck__power-btn--on'      : '',
@@ -144,7 +176,7 @@ export default function CassetteDeck({
               {isBooting ? (
                 <div className="cassette-deck__lcd-text cassette-deck__lcd-text--boot">{bootMessage}</div>
               ) : powered ? (
-                <div className="cassette-deck__lcd-text" style={{ transform: `translateX(-${scrollPos}px)` }}>
+                <div className="cassette-deck__lcd-text" style={{ transform: `translateX(-${displayScrollPos}px)` }}>
                   {displayText.repeat(3)}
                 </div>
               ) : (
@@ -183,7 +215,7 @@ export default function CassetteDeck({
               <span className="cassette-deck__track-name">
                 {powered ? (currentTrack?.title ?? (tape ? '---' : 'NO TAPE')) : '---'}
               </span>
-              <span className={`cassette-deck__led ${ledPulse && powered ? 'cassette-deck__led--on' : ''}`} />
+              <span className={`cassette-deck__led ${displayLedPulse ? 'cassette-deck__led--on' : ''}`} />
             </div>
 
             {/* Progress + counter */}
@@ -208,6 +240,7 @@ export default function CassetteDeck({
           {/* Right side */}
           <div className="cassette-deck__right-section">
             <button
+              ref={homeRef}
               className={`cassette-deck__haunted-toggle ${isHaunted ? 'cassette-deck__haunted-toggle--on' : ''}`}
               onClick={powered ? onHauntedToggle : undefined}
               disabled={!powered}
@@ -241,6 +274,20 @@ export default function CassetteDeck({
         />
       </div>
 
+      <GhostGuide
+        containerRef={deckRef}
+        homeRef={homeRef}
+        powerRef={powerBtnRef}
+        isPowered={powered}
+        isBooting={isBooting}
+        hasTape={!!tape}
+        isPlaying={isPlaying && powered}
+        progress={progress}
+        side={side}
+        wakeSignal={combinedWake}
+        externalEvent={ghostEvent}
+      />
+
       <div className="cassette-deck__feet">
         {[0,1,2,3].map(i => <div key={i} className="cassette-deck__foot" />)}
       </div>
@@ -249,24 +296,24 @@ export default function CassetteDeck({
 }
 
 function VUMeter({ isPlaying, isHaunted, isPowered }) {
-  const [bars, setBars] = useState(Array(8).fill(0.05));
+  const [bars, setBars] = useState(Array(8).fill(0.04));
+  const active = isPlaying && isPowered;
 
   useEffect(() => {
-    if (!isPlaying || !isPowered) {
-      setBars(Array(8).fill(0.04));
-      return;
-    }
+    if (!active) return undefined;
     const id = setInterval(() => {
       setBars(Array(8).fill(0).map(() =>
         isHaunted ? Math.random() : 0.15 + Math.random() * 0.75
       ));
     }, isHaunted ? 80 : 100);
     return () => clearInterval(id);
-  }, [isPlaying, isHaunted, isPowered]);
+  }, [active, isHaunted]);
+
+  const displayBars = active ? bars : Array(8).fill(0.04);
 
   return (
     <div className="vu-meter" aria-hidden="true">
-      {bars.map((h, i) => (
+      {displayBars.map((h, i) => (
         <div
           key={i}
           className={`vu-meter__bar ${h > 0.85 ? 'vu-meter__bar--peak' : ''}`}

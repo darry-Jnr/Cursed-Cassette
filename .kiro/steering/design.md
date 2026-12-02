@@ -19,11 +19,40 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - No other fonts
 
 ## Layout
-- Max content width: 1400px, centered, 24px side padding
-- Two columns: shelf 26% | gap 20px | deck fills rest
-- Both panels same height, matching border treatment
+- Max content width: 1800px, centered, 24px side padding
+- Three columns: shelf left | gap 20px | deck middle (fills remaining space) | gap 20px | Tape Press right (~340px)
+- Shelf, deck, and Tape Press align in height with matching border/surface treatment
+- Below ~1400px: Tape Press moves below deck at full width; shelf+deck remain above
 - No horizontal overflow ever — min-width: 0 on flex/grid children
-- Desktop-first, tablet at 900px, mobile at 600px
+- No clipping or horizontal scroll from 1280px to 1920px
+- Desktop-first, responsive collapse at 1400px, tablet/mobile at 900px/600px
+
+## Tape Press Panel
+- Styled as part of the machine: same dark metal frame/border language as deck
+- Header: `TAPE PRESS` in Bebas Neue, same style as `CURSED ELECTRONICS` but dimmer
+- Panel text/borders: neutral grey/steel tones. Active states (selected tab/option, slider fill, focus rings): ticker green `#39ff14`, not orange
+- Record button and recording indicator: red. PRINT button: dark metal with green outline, brighter on hover
+- Tabs/buttons/inputs use existing palette/fonts; dim/disabled when power is OFF like deck controls
+- Clicking disabled panel when OFF triggers ghost wake-to-power hint
+- Share codes displayed in label-printer style box; validation/errors surface as ghost messages
+
+## Tape Press — SHARE Tab Layout (top to bottom)
+1. SEND A TAPE section header (green, Bebas Neue)
+2. Dropdown of user's custom tapes. Disabled with hint "Make a tape first" when empty.
+3. SHARE button — disabled until a tape is selected
+4. Label-printer strip (dark inset, green VT323 font): shows code or "- - - - -". COPY button inline. Note: "Shares the first 10 seconds."
+5. Tape-ribbon divider (two reel dots + ribbon strip)
+6. RECEIVE A TAPE section header
+7. Text input "Paste a code here"
+8. PRINT button — disabled until input has text
+9. Ghost error message in red when code is invalid (< 10 chars in mock)
+10. Printer slot graphic — tape slides out on PRINT (CSS animation)
+
+## Tape Press Audio
+- Audio blobs stored in IndexedDB, not localStorage. Tape metadata (title, note, style, corruption, audio id/source) stored separately in localStorage
+- Sound sources: RECORD (mic, max 30s, preview/re-record), UPLOAD (mp3/wav/ogg/m4a, max 5MB), GENERATED (deterministic style)
+- User audio playback runs through tape effects: hiss, wow/flutter, lowpass, dropouts driven by corruption slider
+- No sound chosen: PRINT disabled with hint. Mic denied/upload failure: ghost message with what to do next
 
 ## Deck
 - Dominant element — should feel like substantial vintage hardware
@@ -68,3 +97,4 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - Off state keeps the full layout visible, dark and disabled. Never hide controls when power is off.
 - Power LED red when on (not green). Amber when off/standby.
 - No colored glows behind cassettes — neither on the shelf nor inside the deck window.
+- The ghost guides the user. Every error or blocked action gets a short, funny ghost message that also says what to do next.
