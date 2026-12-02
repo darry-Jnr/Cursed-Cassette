@@ -415,11 +415,20 @@ export default function TapePressPanel({
       onMouseDownCapture={!isPowered ? handlePanelClick : undefined}
       aria-label="Tape Press panel"
     >
+      {/* ── HEADER — brushed metal nameplate ── */}
       <div className="tape-press__header">
-        <span className="tape-press__title">TAPE PRESS</span>
-        <span className="tape-press__sub">CUSTOM DUB STATION</span>
+        <div className="tape-press__header-left">
+          <div className="tape-press__rivet tape-press__rivet--tl" aria-hidden="true" />
+          <span className="tape-press__title">TAPE PRESS</span>
+          <span className="tape-press__model">CC-DUB II</span>
+        </div>
+        <div className="tape-press__header-right">
+          <span className="tape-press__sub">CUSTOM DUB STATION</span>
+          <div className="tape-press__rivet tape-press__rivet--tr" aria-hidden="true" />
+        </div>
       </div>
 
+      {/* ── SELECTOR SWITCHES (tabs) ── */}
       <div className="tape-press__tabs">
         <button
           type="button"
@@ -427,6 +436,7 @@ export default function TapePressPanel({
           onClick={() => isPowered && setTab('create')}
           disabled={!isPowered}
         >
+          <span className="tape-press__tab-led" aria-hidden="true" />
           CREATE
         </button>
         <button
@@ -435,69 +445,89 @@ export default function TapePressPanel({
           onClick={() => isPowered && setTab('share')}
           disabled={!isPowered}
         >
+          <span className="tape-press__tab-led" aria-hidden="true" />
           SHARE
         </button>
       </div>
 
+      {/* ── BODY ── */}
       <div className="tape-press__body">
         {tab === 'create' ? (
           <div className="tape-press__section">
-            <label className="tape-press__label">
-              TITLE <span className="tape-press__count">{title.length}/30</span>
-            </label>
-            <input
-              className="tape-press__input"
-              type="text"
-              value={title}
-              maxLength={30}
-              disabled={!isPowered || printing}
-              onChange={(e) => setTitle(sanitizeForInput(e.target.value, 30))}
-              placeholder="NAME YOUR CURSE"
-            />
 
-            <label className="tape-press__label">SOUND</label>
-            <div className="tape-press__sound-row">
-              {SOUND_SOURCES.map((src) => (
-                <button
-                  key={src}
-                  type="button"
-                  className={`tape-press__sound-btn ${soundSource === src ? 'tape-press__sound-btn--active' : ''}`}
-                  onClick={() => handleSourceChange(src)}
+            {/* TITLE — recessed input well */}
+            <div className="tape-press__field">
+              <div className="tape-press__field-label">
+                TITLE <span className="tape-press__count">{title.length}/30</span>
+              </div>
+              <div className="tape-press__well">
+                <input
+                  className="tape-press__well-input"
+                  type="text"
+                  value={title}
+                  maxLength={30}
                   disabled={!isPowered || printing}
-                >
-                  {src.toUpperCase()}
-                </button>
-              ))}
+                  onChange={(e) => setTitle(sanitizeForInput(e.target.value, 30))}
+                  placeholder="NAME YOUR CURSE"
+                />
+              </div>
             </div>
 
+            {/* SOUND SOURCE — toggle switches */}
+            <div className="tape-press__field">
+              <div className="tape-press__field-label">SOUND SOURCE</div>
+              <div className="tape-press__toggles">
+                {SOUND_SOURCES.map((src) => (
+                  <button
+                    key={src}
+                    type="button"
+                    className={`tape-press__toggle ${soundSource === src ? 'tape-press__toggle--on' : ''}`}
+                    onClick={() => handleSourceChange(src)}
+                    disabled={!isPowered || printing}
+                  >
+                    <span className="tape-press__toggle-led" aria-hidden="true" />
+                    <span className="tape-press__toggle-label">{src.toUpperCase()}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* RECORD box */}
             {soundSource === 'record' && (
-              <div className="tape-press__record-box">
-                <div className="tape-press__record-controls">
+              <div className="tape-press__inset-box">
+                <div className="tape-press__rec-row">
                   <button
                     type="button"
                     className={`tape-press__rec-btn ${isRecording ? 'tape-press__rec-btn--active' : ''}`}
                     onClick={isRecording ? stopRecording : startRecording}
                     disabled={!isPowered || printing}
                   >
-                    {isRecording ? 'STOP' : 'REC'}
+                    {isRecording ? '■ STOP' : '● REC'}
                   </button>
-                  {isRecording && <span className="tape-press__rec-indicator" aria-hidden="true" />}
+                  {isRecording && <span className="tape-press__rec-dot" aria-hidden="true" />}
                   <span className="tape-press__timer">{formatTime(recordSeconds)} / 0:30</span>
                 </div>
-                <div className="tape-press__level" aria-hidden="true">
-                  <div className="tape-press__level-fill" style={{ width: `${level}%` }} />
+                {/* Level meter — segmented bars */}
+                <div className="tape-press__seg-meter" aria-hidden="true">
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`tape-press__seg ${i < Math.round(level / 7) ? 'tape-press__seg--on' : ''} ${i > 12 ? 'tape-press__seg--peak' : ''}`}
+                    />
+                  ))}
                 </div>
                 {audioBlob && !isRecording && (
-                  <div className="tape-press__preview-row">
-                    <button type="button" className="tape-press__small-btn" onClick={previewAudio} disabled={!isPowered || printing}>PREVIEW</button>
-                    <button type="button" className="tape-press__small-btn" onClick={startRecording} disabled={!isPowered || printing}>RE-RECORD</button>
+                  <div className="tape-press__btn-row">
+                    <button type="button" className="tape-press__metal-btn" onClick={previewAudio} disabled={!isPowered || printing}>▶ PREVIEW</button>
+                    <button type="button" className="tape-press__metal-btn" onClick={startRecording} disabled={!isPowered || printing}>↺ RE-REC</button>
                   </div>
                 )}
               </div>
             )}
 
+            {/* UPLOAD box */}
             {soundSource === 'upload' && (
-              <div className="tape-press__upload-box">
+              <div className="tape-press__inset-box">
                 <input
                   className="tape-press__file-input"
                   type="file"
@@ -505,52 +535,75 @@ export default function TapePressPanel({
                   disabled={!isPowered || printing}
                   onChange={handleUpload}
                 />
-                {audioName && <div className="tape-press__audio-name">{audioName}</div>}
+                {audioName && <div className="tape-press__file-name">↳ {audioName}</div>}
                 {audioBlob && (
-                  <div className="tape-press__preview-row">
-                    <button type="button" className="tape-press__small-btn" onClick={previewAudio} disabled={!isPowered || printing}>PREVIEW</button>
+                  <div className="tape-press__btn-row">
+                    <button type="button" className="tape-press__metal-btn" onClick={previewAudio} disabled={!isPowered || printing}>▶ PREVIEW</button>
                   </div>
                 )}
               </div>
             )}
 
-            <label className="tape-press__label">
-              LABEL NOTE <span className="tape-press__count">{note.length}/300</span>
-            </label>
-            <textarea
-              className="tape-press__input tape-press__textarea"
-              value={note}
-              maxLength={300}
-              disabled={!isPowered || printing}
-              onChange={(e) => setNote(sanitizeForInput(e.target.value, 300))}
-              placeholder="OPTIONAL NOTE FOR THE LABEL"
-            />
+            {/* CORRUPTION — segmented bar */}
+            <div className="tape-press__field">
+              <div className="tape-press__field-label">
+                CORRUPTION
+                <span className="tape-press__corruption-val">{corruption}%</span>
+              </div>
+              <div
+                className="tape-press__corruption-bar"
+                role="slider"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={corruption}
+                aria-label="Corruption level"
+              >
+                {Array.from({ length: 20 }, (_, i) => {
+                  const threshold = (i / 20) * 100;
+                  const on = corruption > threshold;
+                  const danger = i >= 14;
+                  const warn = i >= 9 && i < 14;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      className={[
+                        'tape-press__corrupt-seg',
+                        on && !warn && !danger ? 'tape-press__corrupt-seg--on'     : '',
+                        on && warn             ? 'tape-press__corrupt-seg--warn'   : '',
+                        on && danger           ? 'tape-press__corrupt-seg--danger' : '',
+                      ].join(' ')}
+                      onClick={() => !printing && isPowered && setCorruption(Math.round(((i + 1) / 20) * 100))}
+                      disabled={!isPowered || printing}
+                      aria-label={`Set corruption to ${Math.round(((i + 1) / 20) * 100)}%`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
 
-            <label className="tape-press__label">
-              CORRUPTION <span className="tape-press__count">{corruption}%</span>
-            </label>
-            <input
-              className="tape-press__slider"
-              type="range"
-              min="0"
-              max="100"
-              value={corruption}
-              disabled={!isPowered || printing}
-              onChange={(e) => setCorruption(Number(e.target.value))}
-            />
+            {/* PRINT — full-width industrial button */}
+            <div className="tape-press__print-wrap">
+              <button
+                type="button"
+                className="tape-press__print-btn"
+                onClick={handlePrint}
+                disabled={!isPowered || printing || !hasSound}
+              >
+                <span className="tape-press__print-icon" aria-hidden="true">▶▶</span>
+                <span>{printing ? printMsg : 'PRESS TO DUB'}</span>
+                <span className="tape-press__print-icon" aria-hidden="true">◀◀</span>
+              </button>
+              {!hasSound && isPowered && !printing && (
+                <div className="tape-press__hint">Pick a sound source first.</div>
+              )}
+              {printing && (
+                <div className="tape-press__print-bar">
+                  <div className="tape-press__print-bar-fill" />
+                </div>
+              )}
+            </div>
 
-            <button
-              type="button"
-              className="tape-press__print-btn"
-              onClick={handlePrint}
-              disabled={!isPowered || printing || !hasSound}
-            >
-              {printing ? printMsg : 'PRINT'}
-            </button>
-            {!hasSound && isPowered && !printing && (
-              <div className="tape-press__hint">Pick a sound before printing.</div>
-            )}
-            {printing && <div className="tape-press__print-bar"><div className="tape-press__print-bar-fill" /></div>}
           </div>
         ) : (
           <ShareTab
@@ -572,6 +625,14 @@ export default function TapePressPanel({
           />
         )}
       </div>
+
+      {/* Bottom rivets */}
+      <div className="tape-press__footer" aria-hidden="true">
+        <div className="tape-press__rivet" />
+        <div className="tape-press__footer-line" />
+        <div className="tape-press__rivet" />
+      </div>
+
     </div>
   );
 }
