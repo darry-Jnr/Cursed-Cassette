@@ -409,199 +409,244 @@ export default function TapePressPanel({
     setTimeout(() => { setPrinting(false); setPrintMsg(''); }, 900);
   };
 
+  // Derive display text for the VFD
+  const vfdLine1 = isRecording
+    ? `REC  ${formatTime(recordSeconds)}`
+    : title
+      ? title.toUpperCase().slice(0, 18)
+      : tab === 'share' ? 'SHARE MODE' : 'READY';
+  const vfdLine2 = isRecording
+    ? '● RECORDING...'
+    : audioBlob
+      ? `LOADED  ${formatTime(audioDuration)}`
+      : soundSource === 'upload' ? 'INSERT FILE' : 'NO INPUT';
+
   return (
     <div
       className={`tape-press ${!isPowered ? 'tape-press--off' : ''}`}
       onMouseDownCapture={!isPowered ? handlePanelClick : undefined}
       aria-label="Tape Press panel"
     >
-      {/* ── HEADER — brushed metal nameplate ── */}
-      <div className="tape-press__header">
-        <div className="tape-press__header-left">
-          <div className="tape-press__rivet tape-press__rivet--tl" aria-hidden="true" />
-          <span className="tape-press__title">TAPE PRESS</span>
-          <span className="tape-press__model">CC-DUB II</span>
+      {/* ── CORNER SCREWS ── */}
+      <div className="tp-screw tp-screw--tl" aria-hidden="true"><span /></div>
+      <div className="tp-screw tp-screw--tr" aria-hidden="true"><span /></div>
+      <div className="tp-screw tp-screw--bl" aria-hidden="true"><span /></div>
+      <div className="tp-screw tp-screw--br" aria-hidden="true"><span /></div>
+
+      {/* ── NAMEPLATE ── */}
+      <div className="tp-nameplate">
+        <div className="tp-nameplate__left">
+          <span className="tp-nameplate__brand">TAPE PRESS</span>
+          <span className="tp-nameplate__model">CC-DUB II</span>
         </div>
-        <div className="tape-press__header-right">
-          <span className="tape-press__sub">CUSTOM DUB STATION</span>
-          <div className="tape-press__rivet tape-press__rivet--tr" aria-hidden="true" />
+        <div className="tp-nameplate__sticker">
+          DUAL CASSETTE · HI-FI · TYPE II
         </div>
       </div>
 
-      {/* ── SELECTOR SWITCHES (tabs) ── */}
-      <div className="tape-press__tabs">
-        <button
-          type="button"
-          className={`tape-press__tab ${tab === 'create' ? 'tape-press__tab--active' : ''}`}
-          onClick={() => isPowered && setTab('create')}
-          disabled={!isPowered}
-        >
-          <span className="tape-press__tab-led" aria-hidden="true" />
-          CREATE
-        </button>
-        <button
-          type="button"
-          className={`tape-press__tab ${tab === 'share' ? 'tape-press__tab--active' : ''}`}
-          onClick={() => isPowered && setTab('share')}
-          disabled={!isPowered}
-        >
-          <span className="tape-press__tab-led" aria-hidden="true" />
-          SHARE
-        </button>
+      {/* ── VFD DISPLAY ── */}
+      <div className="tp-vfd" aria-live="polite" aria-label="Status display">
+        <div className="tp-vfd__scanlines" aria-hidden="true" />
+        <div className="tp-vfd__content">
+          <span className="tp-vfd__line tp-vfd__line--main">{vfdLine1}</span>
+          <span className="tp-vfd__line tp-vfd__line--sub">{isPowered ? vfdLine2 : '- - -'}</span>
+        </div>
+        <div className={`tp-vfd__rec-badge ${isRecording ? 'tp-vfd__rec-badge--on' : ''}`} aria-hidden="true">
+          REC
+        </div>
+      </div>
+
+      {/* ── TABS ── */}
+      <div className="tp-tabs">
+        {['create','share'].map(t => (
+          <button
+            key={t}
+            type="button"
+            className={`tp-tab ${tab === t ? 'tp-tab--active' : ''}`}
+            onClick={() => isPowered && setTab(t)}
+            disabled={!isPowered}
+          >
+            <span className="tp-tab__led" aria-hidden="true" />
+            {t.toUpperCase()}
+          </button>
+        ))}
       </div>
 
       {/* ── BODY ── */}
-      <div className="tape-press__body">
+      <div className="tp-body">
         {tab === 'create' ? (
-          <div className="tape-press__section">
+          <div className="tp-section">
 
-            {/* TITLE — recessed input well */}
-            <div className="tape-press__field">
-              <div className="tape-press__field-label">
-                TITLE <span className="tape-press__count">{title.length}/30</span>
-              </div>
-              <div className="tape-press__well">
+            {/* TITLE */}
+            <div className="tp-field">
+              <div className="tp-silkscreen">TAPE TITLE <span className="tp-count">{title.length}/30</span></div>
+              <div className="tp-recess">
                 <input
-                  className="tape-press__well-input"
+                  className="tp-recess__input"
                   type="text"
                   value={title}
                   maxLength={30}
                   disabled={!isPowered || printing}
-                  onChange={(e) => setTitle(sanitizeForInput(e.target.value, 30))}
+                  onChange={e => setTitle(sanitizeForInput(e.target.value, 30))}
                   placeholder="NAME YOUR CURSE"
                 />
               </div>
             </div>
 
-            {/* SOUND SOURCE — toggle switches */}
-            <div className="tape-press__field">
-              <div className="tape-press__field-label">SOUND SOURCE</div>
-              <div className="tape-press__toggles">
-                {SOUND_SOURCES.map((src) => (
+            <div className="tp-separator"><span>INPUT</span><span className="tp-arrow">›</span><span>SOURCE</span></div>
+
+            {/* SOUND SOURCE */}
+            <div className="tp-field">
+              <div className="tp-silkscreen">SOUND SOURCE</div>
+              <div className="tp-source-row">
+
+                {/* BIG ROUND REC BUTTON */}
+                <div className="tp-source-btn-wrap">
                   <button
-                    key={src}
                     type="button"
-                    className={`tape-press__toggle ${soundSource === src ? 'tape-press__toggle--on' : ''}`}
-                    onClick={() => handleSourceChange(src)}
+                    className={`tp-rec-key ${soundSource === 'record' ? 'tp-rec-key--active' : ''}`}
+                    onClick={() => handleSourceChange('record')}
                     disabled={!isPowered || printing}
+                    aria-label="Record from microphone"
                   >
-                    <span className="tape-press__toggle-led" aria-hidden="true" />
-                    <span className="tape-press__toggle-label">{src.toUpperCase()}</span>
+                    <span className={`tp-rec-led ${isRecording ? 'tp-rec-led--on' : ''}`} aria-hidden="true" />
                   </button>
-                ))}
+                  <span className="tp-silkscreen tp-silkscreen--center">MIC</span>
+                </div>
+
+                {/* CHUNKY UPLOAD KEY */}
+                <div className="tp-source-btn-wrap">
+                  <button
+                    type="button"
+                    className={`tp-upload-key ${soundSource === 'upload' ? 'tp-upload-key--active' : ''}`}
+                    onClick={() => handleSourceChange('upload')}
+                    disabled={!isPowered || printing}
+                    aria-label="Upload audio file"
+                  >
+                    <span className="tp-upload-key__icon" aria-hidden="true">▲</span>
+                    <span className="tp-upload-key__label">FILE</span>
+                  </button>
+                  <span className="tp-silkscreen tp-silkscreen--center">UPLOAD</span>
+                </div>
+
               </div>
             </div>
 
-            {/* RECORD box */}
+            <div className="tp-separator"><span>SOURCE</span><span className="tp-arrow">›</span><span>LEVEL</span></div>
+
+            {/* RECORD CONTROLS + VERTICAL VU */}
             {soundSource === 'record' && (
-              <div className="tape-press__inset-box">
-                <div className="tape-press__rec-row">
+              <div className="tp-rec-panel">
+                <div className="tp-rec-panel__controls">
                   <button
                     type="button"
-                    className={`tape-press__rec-btn ${isRecording ? 'tape-press__rec-btn--active' : ''}`}
+                    className={`tp-rec-action ${isRecording ? 'tp-rec-action--stop' : ''}`}
                     onClick={isRecording ? stopRecording : startRecording}
                     disabled={!isPowered || printing}
                   >
-                    {isRecording ? '■ STOP' : '● REC'}
+                    {isRecording ? '■' : '●'}
                   </button>
-                  {isRecording && <span className="tape-press__rec-dot" aria-hidden="true" />}
-                  <span className="tape-press__timer">{formatTime(recordSeconds)} / 0:30</span>
+                  <span className="tp-rec-timer">{formatTime(recordSeconds)}<br /><span className="tp-silkscreen" style={{fontSize:'9px'}}>/ 0:30</span></span>
+                  {audioBlob && !isRecording && (
+                    <div className="tp-rec-btns">
+                      <button type="button" className="tp-small-key" onClick={previewAudio} disabled={!isPowered || printing}>▶</button>
+                      <button type="button" className="tp-small-key" onClick={startRecording} disabled={!isPowered || printing}>↺</button>
+                    </div>
+                  )}
                 </div>
-                {/* Level meter — segmented bars */}
-                <div className="tape-press__seg-meter" aria-hidden="true">
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <span
-                      key={i}
-                      className={`tape-press__seg ${i < Math.round(level / 7) ? 'tape-press__seg--on' : ''} ${i > 12 ? 'tape-press__seg--peak' : ''}`}
-                    />
-                  ))}
+                {/* Vertical LED bar meter */}
+                <div className="tp-vu" aria-hidden="true">
+                  {Array.from({length: 12}, (_,i) => {
+                    const threshold = ((11 - i) / 12) * 100;
+                    const on = level > threshold;
+                    return (
+                      <span key={i} className={[
+                        'tp-vu__seg',
+                        on ? 'tp-vu__seg--on' : '',
+                        i < 2 ? 'tp-vu__seg--red' : i < 4 ? 'tp-vu__seg--yellow' : 'tp-vu__seg--green',
+                      ].join(' ')} />
+                    );
+                  })}
                 </div>
-                {audioBlob && !isRecording && (
-                  <div className="tape-press__btn-row">
-                    <button type="button" className="tape-press__metal-btn" onClick={previewAudio} disabled={!isPowered || printing}>▶ PREVIEW</button>
-                    <button type="button" className="tape-press__metal-btn" onClick={startRecording} disabled={!isPowered || printing}>↺ RE-REC</button>
-                  </div>
-                )}
               </div>
             )}
 
-            {/* UPLOAD box */}
+            {/* UPLOAD CONTROLS */}
             {soundSource === 'upload' && (
-              <div className="tape-press__inset-box">
+              <div className="tp-upload-panel">
                 <input
-                  className="tape-press__file-input"
+                  className="tp-file-input"
                   type="file"
                   accept=".mp3,.wav,.ogg,.m4a,audio/*"
                   disabled={!isPowered || printing}
                   onChange={handleUpload}
                 />
-                {audioName && <div className="tape-press__file-name">↳ {audioName}</div>}
+                {audioName && <div className="tp-file-name">↳ {audioName}</div>}
                 {audioBlob && (
-                  <div className="tape-press__btn-row">
-                    <button type="button" className="tape-press__metal-btn" onClick={previewAudio} disabled={!isPowered || printing}>▶ PREVIEW</button>
-                  </div>
+                  <button type="button" className="tp-small-key" onClick={previewAudio} disabled={!isPowered || printing}>▶ PREVIEW</button>
                 )}
               </div>
             )}
 
-            {/* CORRUPTION — segmented bar */}
-            <div className="tape-press__field">
-              <div className="tape-press__field-label">
-                CORRUPTION
-                <span className="tape-press__corruption-val">{corruption}%</span>
-              </div>
-              <div
-                className="tape-press__corruption-bar"
-                role="slider"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={corruption}
-                aria-label="Corruption level"
-              >
-                {Array.from({ length: 20 }, (_, i) => {
-                  const threshold = (i / 20) * 100;
-                  const on = corruption > threshold;
-                  const danger = i >= 14;
-                  const warn = i >= 9 && i < 14;
-                  return (
-                    <button
+            <div className="tp-separator"><span>LEVEL</span><span className="tp-arrow">›</span><span>OUTPUT</span></div>
+
+            {/* CORRUPTION KNOB */}
+            <div className="tp-field tp-field--row">
+              <div className="tp-knob-wrap">
+                <div className="tp-silkscreen">CORRUPTION</div>
+                <div
+                  className="tp-knob"
+                  role="slider"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={corruption}
+                  aria-label="Corruption level"
+                >
+                  {/* tick marks */}
+                  {Array.from({length: 11}, (_,i) => (
+                    <span
                       key={i}
-                      type="button"
-                      className={[
-                        'tape-press__corrupt-seg',
-                        on && !warn && !danger ? 'tape-press__corrupt-seg--on'     : '',
-                        on && warn             ? 'tape-press__corrupt-seg--warn'   : '',
-                        on && danger           ? 'tape-press__corrupt-seg--danger' : '',
-                      ].join(' ')}
-                      onClick={() => !printing && isPowered && setCorruption(Math.round(((i + 1) / 20) * 100))}
-                      disabled={!isPowered || printing}
-                      aria-label={`Set corruption to ${Math.round(((i + 1) / 20) * 100)}%`}
+                      className="tp-knob__tick"
+                      style={{ '--tick-i': i, '--tick-total': 10 }}
+                      aria-hidden="true"
                     />
-                  );
-                })}
+                  ))}
+                  {/* notch — rotates with value */}
+                  <div
+                    className="tp-knob__face"
+                    style={{ transform: `rotate(${-135 + (corruption / 100) * 270}deg)` }}
+                    onClick={() => {/* click handled via +/- buttons */}}
+                    aria-hidden="true"
+                  >
+                    <span className="tp-knob__notch" />
+                  </div>
+                  {/* +/- buttons for accessibility */}
+                  <button className="tp-knob__minus" onClick={() => isPowered && !printing && setCorruption(c => Math.max(0, c - 5))} disabled={!isPowered || printing} aria-label="Decrease corruption" tabIndex={-1}>−</button>
+                  <button className="tp-knob__plus"  onClick={() => isPowered && !printing && setCorruption(c => Math.min(100, c + 5))} disabled={!isPowered || printing} aria-label="Increase corruption" tabIndex={-1}>+</button>
+                </div>
+              </div>
+              <div className="tp-corruption-readout">
+                <span className="tp-vfd-mini">{String(corruption).padStart(3,'0')}</span>
+                <span className="tp-silkscreen" style={{fontSize:'9px'}}>%</span>
               </div>
             </div>
 
-            {/* PRINT — full-width industrial button */}
-            <div className="tape-press__print-wrap">
+            {/* PRINT BUTTON */}
+            <div className="tp-print-wrap">
               <button
                 type="button"
-                className="tape-press__print-btn"
+                className="tp-print-key"
                 onClick={handlePrint}
                 disabled={!isPowered || printing || !hasSound}
               >
-                <span className="tape-press__print-icon" aria-hidden="true">▶▶</span>
-                <span>{printing ? printMsg : 'PRESS TO DUB'}</span>
-                <span className="tape-press__print-icon" aria-hidden="true">◀◀</span>
+                <span className="tp-print-key__inner">
+                  {printing ? printMsg : 'PRESS TO DUB'}
+                </span>
               </button>
               {!hasSound && isPowered && !printing && (
-                <div className="tape-press__hint">Pick a sound source first.</div>
+                <div className="tp-hint">Pick a source first.</div>
               )}
-              {printing && (
-                <div className="tape-press__print-bar">
-                  <div className="tape-press__print-bar-fill" />
-                </div>
-              )}
+              {printing && <div className="tp-print-bar"><div className="tp-print-bar__fill" /></div>}
             </div>
 
           </div>
@@ -611,7 +656,7 @@ export default function TapePressPanel({
             customOptions={customOptions}
             selectedShareTape={selectedShareTape}
             shareTapeId={shareTapeId}
-            setShareTapeId={(id) => { setShareTapeId(id); setShareCode(''); setCopied(false); }}
+            setShareTapeId={id => { setShareTapeId(id); setShareCode(''); setCopied(false); }}
             shareCode={shareCode}
             copied={copied}
             handleShare={handleShare}
@@ -626,11 +671,12 @@ export default function TapePressPanel({
         )}
       </div>
 
-      {/* Bottom rivets */}
-      <div className="tape-press__footer" aria-hidden="true">
-        <div className="tape-press__rivet" />
-        <div className="tape-press__footer-line" />
-        <div className="tape-press__rivet" />
+      {/* ── TAPE SLOT ── */}
+      <div className="tp-tape-slot" aria-hidden="true">
+        <div className="tp-tape-slot__label">TAPE SLOT</div>
+        <div className="tp-tape-slot__opening">
+          <div className="tp-tape-slot__inner" />
+        </div>
       </div>
 
     </div>

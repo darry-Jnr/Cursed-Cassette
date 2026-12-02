@@ -28,13 +28,18 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - Desktop-first, responsive collapse at 1400px, tablet/mobile at 900px/600px
 
 ## Tape Press Panel
-- Styled as part of the machine: same dark metal frame/border language as deck
-- Header: `TAPE PRESS` in Bebas Neue, same style as `CURSED ELECTRONICS` but dimmer
-- Panel text/borders: neutral grey/steel tones. Active states (selected tab/option, slider fill, focus rings): ticker green `#39ff14`, not orange
-- Record button and recording indicator: red. PRINT button: dark metal with green outline, brighter on hover
-- Tabs/buttons/inputs use existing palette/fonts; dim/disabled when power is OFF like deck controls
-- Clicking disabled panel when OFF triggers ghost wake-to-power hint
-- Share codes displayed in label-printer style box; validation/errors surface as ghost messages
+- Styled as a 1990s cassette dubbing deck bolted onto the right of the machine
+- Brushed-metal CSS gradient panel, corner screws, recessed edge, thin separator lines
+- Silkscreen-style labels: uppercase VT323, cream color, letter-spaced, good contrast
+- Section flow arrows: INPUT › SOURCE › LEVEL › OUTPUT
+- VFD display at top: dark glass, green monospace, scanlines, shows title/timer/REC
+- MIC source: big round red button with LED that pulses while recording
+- UPLOAD source: chunky square key
+- Level meter: vertical LED bar (green/yellow/red) beside rec controls
+- Corruption: rotary knob with tick marks, notch rotates, value shown in mini VFD readout
+- PRESS TO DUB: large rectangular transport key with bevel and pressed-in state
+- Tape slot at bottom: dark opening where printed tapes slide out
+- One accent color: green (#39ff14). Red only for record/rec LED. No orange.
 
 ## Tape Press — SHARE Tab Layout (top to bottom)
 1. SEND A TAPE section header (green, Bebas Neue)
