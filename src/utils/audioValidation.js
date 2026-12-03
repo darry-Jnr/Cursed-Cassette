@@ -1,5 +1,7 @@
-export const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
-export const MAX_RECORD_SECONDS = 30;
+// Rules for songs uploaded in Tape Press.
+
+export const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_AUDIO_SECONDS = 10 * 60;        // 10 minutes
 export const ALLOWED_AUDIO_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a'];
 export const ALLOWED_AUDIO_MIME_PREFIXES = ['audio/'];
 
@@ -16,14 +18,15 @@ export function validateUploadFile(file) {
     return { ok: false, error: 'That file is empty. Try another.' };
   }
   if (file.size > MAX_AUDIO_BYTES) {
-    return { ok: false, error: 'File too big. Max 5 MB.' };
+    return { ok: false, error: 'File too big. Max 10 MB.' };
   }
   return { ok: true, error: null };
 }
 
-export function validateRecordingDuration(seconds) {
+// Checked after the file has been decoded, so the length is the real one.
+export function validateAudioDuration(seconds) {
   const n = Number(seconds);
-  if (!Number.isFinite(n) || n <= 0) return { ok: false, error: 'Recording is empty. Try again.' };
-  if (n > MAX_RECORD_SECONDS) return { ok: false, error: 'Recording too long. Max 30 seconds.' };
+  if (!Number.isFinite(n) || n <= 0) return { ok: false, error: 'That file has no sound in it.' };
+  if (n > MAX_AUDIO_SECONDS) return { ok: false, error: 'Song too long. Max 10 minutes.' };
   return { ok: true, error: null };
 }

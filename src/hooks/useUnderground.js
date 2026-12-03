@@ -1,14 +1,15 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { getSnapshot, publishTape, subscribe, unpublishTape } from '../utils/underground';
-import { getProfile } from '../utils/profile';
+import { getProfile, setProfileName, subscribeProfile } from '../utils/profile';
 
 // React view of The Underground store plus the local user's profile.
 export function useUnderground() {
   const snap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  const profile = getProfile();
+  const profile = useSyncExternalStore(subscribeProfile, getProfile, getProfile);
 
-  const publish = useCallback((tape) => publishTape(tape, profile), [profile]);
-  const unpublish = useCallback((entryId) => unpublishTape(entryId, profile), [profile]);
+  // Read the profile at call time, so a name set a moment ago is the one that gets published
+  const publish = useCallback((tape) => publishTape(tape, getProfile()), []);
+  const unpublish = useCallback((entryId) => unpublishTape(entryId, getProfile()), []);
 
   return {
     listings: snap.listings,
@@ -17,5 +18,6 @@ export function useUnderground() {
     profile,
     publish,
     unpublish,
+    setArtistName: setProfileName,
   };
 }

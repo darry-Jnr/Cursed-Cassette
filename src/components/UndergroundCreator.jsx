@@ -16,7 +16,7 @@ export default function UndergroundCreator({ creator, listings, isMe, profile, o
       {listings.length === 0 ? (
         <p className="ug-empty">
           {isMe
-            ? 'NOTHING PUBLISHED YET. MAKE A TAPE IN TAPE PRESS, THEN HIT PUBLISH ON THE SHARE TAB.'
+            ? 'NOTHING HERE YET. UPLOAD A SONG IN TAPE PRESS AND IT SHOWS UP IN YOUR COLLECTION.'
             : 'THE CRATE IS EMPTY.'}
         </p>
       ) : (

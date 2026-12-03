@@ -7,7 +7,7 @@ import './Underground.css';
 // THE UNDERGROUND: a mixtape exchange. Full-screen overlay with three screens
 // (gallery, creator collection, single tape). Mounted only while open.
 
-export default function Underground({ listings, creators, profile, onClose, onLoadTape, onUnpublish }) {
+export default function Underground({ listings, creators, profile, onClose, onLoadTape, onUnpublish, onAddMusic }) {
   const [view, setView] = useState({ name: 'gallery' });
   const [notice, setNotice] = useState('');
   const closeRef = useRef(null);
@@ -101,6 +101,7 @@ export default function Underground({ listings, creators, profile, onClose, onLo
         onOpen={goTape}
         onPlay={play}
         onCreator={goCreator}
+        onAddMusic={onAddMusic}
       />
     );
   }

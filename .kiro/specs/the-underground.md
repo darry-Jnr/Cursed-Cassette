@@ -9,7 +9,7 @@ A lightweight mixtape exchange inside Cursed Cassette.
 - The gallery is seeded with sample tapes from made-up creators (built-in loops) so the space is alive and playable. Real cross-device sharing needs a backend and is out of scope. The store is a thin adapter so a remote one can replace it later without touching the UI.
 
 ## Identity
-- First visit creates a profile `{ id, name }` in localStorage, e.g. `StaticReel_4821`. No editing in v1.
+- First visit creates a profile `{ id, name }` in localStorage, e.g. `StaticReel_4821`. Artists set their own name once in Tape Press (3 to 24 letters, numbers, underscores). The id never changes, so renaming updates every tape you published.
 - Creator ids: `u-…` for the local user, `seed-…` for sample creators.
 
 ## Data model
@@ -31,7 +31,7 @@ Listing (derived, what the UI reads):
 Navigation: breadcrumb (GALLERY › @creator › tape), BACK TO DECK, Esc closes.
 
 ## Wiring
-- **Publish**: Tape Press SHARE tab, SEND section. Pick a tape, PUBLISH (or UPDATE if already published). Ghost confirms and points to The Underground.
+- **Publish**: Tape Press UPLOAD & PUBLISH. One step: the song is stored, a tape is pressed onto the shelf, and it is listed in The Underground under the artist name. The gallery also has an ADD YOUR MUSIC card that sends people to the Tape Press.
 - **Play**: LOAD ON DECK uses the existing `engine.loadTape`, so effects, haunted mode and corruption all work. If the deck is off, the tape is queued, the ghost points at POWER, and it loads when the deck powers on.
 - **Cover art**: the existing SVG `CassetteTape` component.
 
@@ -41,7 +41,7 @@ Navigation: breadcrumb (GALLERY › @creator › tape), BACK TO DECK, Esc closes
 - Respect `prefers-reduced-motion`. Dialog semantics: `role="dialog"`, Esc to close, focus returns to the opener.
 
 ## Out of scope
-Messaging, followers, likes, comments, recommendations, search, editable usernames, real multi-user sync.
+Messaging, followers, likes, comments, recommendations, search, real multi-user sync (needs a server to host audio).
 
 ## Acceptance
 - Publishing a tape makes it appear in the gallery and under the user's creator page.

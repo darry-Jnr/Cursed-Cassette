@@ -1,5 +1,6 @@
 import { createCustomTape } from './customTapes.js';
 import { SEED_CREATORS, SEED_ENTRIES } from '../data/undergroundSeed.js';
+import { getProfile, subscribeProfile } from './profile.js';
 
 // The Underground store.
 //
@@ -144,7 +145,12 @@ let storageListening = false;
 
 function buildSnapshot() {
   const stored = readEntries();
-  const userListings = stored.map(hydrateEntry).filter(Boolean);
+  const me = getProfile();
+  // Your own tapes always show your current artist name, even if you renamed after publishing
+  const userListings = stored
+    .map(hydrateEntry)
+    .filter(Boolean)
+    .map((l) => (l.creatorId === me.id ? { ...l, creatorName: me.name } : l));
   const listings = [...userListings, ...SEED_ENTRIES].sort((a, b) => b.publishedAt - a.publishedAt);
 
   const map = new Map(SEED_CREATORS.map((c) => [c.id, { id: c.id, name: c.name, isSeed: true }]));
@@ -163,6 +169,9 @@ function invalidate() {
   snapshot = null;
   listeners.forEach((fn) => fn());
 }
+
+// Renaming yourself changes how your tapes are listed
+subscribeProfile(invalidate);
 
 export function getSnapshot() {
   if (!snapshot) snapshot = buildSnapshot();

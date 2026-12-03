@@ -1,31 +1,36 @@
 # Tape Press — Spec
 
 ## Purpose
-Right-side panel for creating custom tapes and sharing them via portable codes, styled as part of the haunted deck hardware.
+Right-side panel where an artist uploads a song and publishes it to The Underground in one step,
+styled as a 1990s dubbing deck bolted onto the haunted machine.
 
 ## Layout
-- One centered wrapper, `max-width: ~1800px`.
-- Three columns: shelf left, deck middle (remaining space), Tape Press right (~340px).
-- All three panels align in height.
-- <1400px: Tape Press moves below deck, full width; no clipping/horizontal scroll from 1280px–1920px.
-- No changes to shelf/deck/ghost look or behavior.
+- One centered wrapper, three columns: shelf left, deck middle (remaining space), Tape Press right (~340px).
+- All three panels align in height. Below 1400px the Tape Press moves under the deck.
+- No clipping or horizontal scroll from 1280px to 1920px.
 
-## Panel
-- Dark metal frame/border matching deck; header `TAPE PRESS` in orange Bebas Neue like `CURSED ELECTRONICS`.
-- Tabs: `CREATE` and `SHARE`.
-- Power OFF: whole panel dim/disabled like deck controls; clicks trigger ghost wake-to-power.
+## Panel (top to bottom)
+1. Nameplate: `TAPE PRESS`, `CC-DUB II`, badges (STEREO, DOLBY NR, TYPE II).
+2. VFD display: status (OFF, READY, READING, FILE LOADED, PRESSING, PUBLISHED), song length, file name, preview key.
+3. Artist name (3 to 24 letters, numbers, underscores; spaces become underscores). Saved once, reused.
+4. Song title (required, max 30). Pre-filled from the file name.
+5. UPLOAD key on a black control strip: mp3, wav, ogg or m4a, max 10 MB and 10 minutes.
+6. About (optional, max 300): a line for the label. The ghost reads it aloud when the tape plays.
+7. Tape wear (optional): CLEAN, WORN or CURSED. Default CLEAN, so a song plays as uploaded.
+8. Rights checkbox: "I made this song, or I have the rights to share it." Required.
+9. UPLOAD & PUBLISH key.
+10. THE UNDERGROUND key.
+11. Tape slot: the pressed tape slides out.
 
-## CREATE
-- Fields: title (required, max 30), memory text (max 300, live counter), music style buttons (`synthwave`, `eerie`, `static`, `radio`), corruption slider (0–100%).
-- `PRINT`: short printing animation, new tape appears in next empty shelf slot with title on label. Custom tapes persist in `localStorage`.
-- Validation errors shown as ghost messages. All text sanitized; no HTML injection.
+## Behavior
+- The file is decoded with Tone.js before it is accepted, so corrupt files and silent files are caught, and the real length is known.
+- Preview plays through Tone.js (never an HTML audio element).
+- UPLOAD & PUBLISH stores the audio in IndexedDB, creates the custom tape (it appears on the shelf), and publishes it to The Underground.
+- If publishing fails, the tape still exists on the shelf and the ghost says so.
+- Power OFF: the panel is dim and disabled; clicking it makes the ghost point at POWER.
 
-## SHARE
-- SEND: dropdown of my custom tapes + `SHARE` generates short code (`CC1-` prefix, compressed tape data, base64url, checksum). Show in label-printer style box with `COPY`.
-- RECEIVE: paste code + `PRINT`. Valid code prints tape to shelf. Invalid/tampered code: ghost says "That code is cursed. Try another." No crashes.
-
-## Audio / Voice
-- Generated music and ghost voice read of memory are derived from tape data so same code behaves consistently. Generated music uses deterministic Tone.js synthesis from tape fields. Voice read uses browser speech when available.
+## Removed on purpose
+Recording (PC sound and mic), the SHARE tab, share codes and receive-by-code. Uploading is simpler, safer, and lets artists share finished work.
 
 ## Testing
-- Property-based tests: encode/decode any valid tape yields same tape; random/broken strings never throw.
+- Property tests for upload and duration rules, artist-name sanitizing, and tape creation.

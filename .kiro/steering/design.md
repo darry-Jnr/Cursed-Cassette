@@ -28,49 +28,27 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - Desktop-first, responsive collapse at 1400px, tablet/mobile at 900px/600px
 
 ## Tape Press Panel
-- Styled as a 1990s cassette dubbing deck bolted onto the right of the machine
-- Light silver brushed-metal faceplate built from CSS gradients (fine vertical grain, soft top highlight, darker bottom edge)
-- Thin teal stripe across the top edge; four corner screws; recessed edges; no images or libraries
-- Black control strip behind the source keys, with a small SOURCE silkscreen label
-- Silkscreen-style labels: uppercase VT323, dark ink on silver, letter-spaced, high contrast
-- One merged VFD window at the top (no separate recorder box). Shows status (OFF / READY / REC / FILE LOADED / SHARE MODE), timer (with / 0:30 while recording), a detail line (PC SOUND / PC + MIC / MIC INPUT / file name), and a 16-segment level meter
-- VFD style: dark recessed glass, blue-green digits with soft glow, subtle scanlines
-- REC source: big round red PC SOUND key is the only record button — press to start, press again to stop; LED pulses while recording
-- MIC switch: vertical physical slide switch beside the REC key, OFF at top / ON at bottom, small LED (green ON, dark OFF), silkscreen OFF/ON on the track. OFF by default
-- UPLOAD source: chunky cream key that opens the file picker directly on click (hidden file input). No separate Browse row; chosen file name appears in the VFD detail line
-- Tape wear: 3-position slide switch labeled CLEAN / WORN / CURSED mapped to roughly 0 / 35 / 80 percent corruption. Default WORN. No knob or numeric readout
-- Keys: large chunky raised bevels with a pressed-in state, bold uppercase labels at 13px or larger
-- Small silkscreen badges on the nameplate: STEREO, DOLBY NR, TYPE II
-- PRESS TO DUB: large rectangular transport key with bevel and pressed-in state
-- Tape slot at bottom: dark opening where printed tapes slide out
-- Panel height matches the deck; flex layout absorbs spare height so there is no empty box or dead area
-- One accent color: green/teal (active states, LEDs, VFD). Red only for record. No orange.
+- A 1990s cassette dubbing deck bolted onto the right of the machine. Upload only: an artist uploads a song and publishes it to The Underground in one step
+- Light silver brushed-metal faceplate built from CSS gradients, thin teal stripe across the top edge, four corner screws, recessed edges. No images or libraries
+- Silkscreen labels: uppercase VT323, dark ink on silver, letter-spaced, readable
+- One merged VFD window at the top: dark glass, blue-green digits with a soft glow and scanlines. Shows status (OFF / READY / READING / FILE LOADED / PRESSING / PUBLISHED), the song length, the file name, and a preview key
+- Fields in recessed dark wells: artist name, song title, optional about line
+- UPLOAD: a chunky key on a black control strip. It opens the file picker directly. Shows the file name, length and size
+- Tape wear: a 3-position slide switch labeled CLEAN / WORN / CURSED (about 0 / 35 / 80 percent). Optional, default CLEAN
+- Rights checkbox, required before publishing: "I made this song, or I have the rights to share it."
+- UPLOAD & PUBLISH: a large rectangular transport key with a raised bevel and a pressed-in state
+- THE UNDERGROUND: a black strip key with teal lettering that opens the exchange
+- Tape slot at the bottom: a dark opening where the pressed tape slides out
+- One accent color: green/teal (active states, LEDs, VFD). No orange and no red on this panel (it no longer records)
+- Panel height matches the deck; flex layout absorbs spare height so there is no dead area
 - Power off: display goes dark, keys dim and are disabled, ghost-on-click behavior still applies
 
-## Tape Press — SHARE Tab Layout (top to bottom)
-1. PUBLISH A TAPE section header (green, Bebas Neue)
-2. Dropdown of user's custom tapes. Disabled with hint "Make a tape first" when empty.
-3. PUBLISH button (UPDATE LISTING when already published) — disabled until a tape is selected. Publishes to The Underground, replacing the old share-code flow
-4. Label-printer strip (dark inset, green VT323 font): shows "LIVE · @username" or "- - - - -". OPEN button inline opens The Underground. Note: "Posting as @username. Shares the whole tape."
-5. Tape-ribbon divider (two reel dots + ribbon strip)
-6. RECEIVE A TAPE section header
-7. Text input "Paste a code here"
-8. PRINT button — disabled until input has text
-9. Ghost error message in red when code is invalid (< 10 chars in mock)
-10. Printer slot graphic — tape slides out on PRINT (CSS animation)
-
 ## Tape Press Audio
-- Audio blobs stored in IndexedDB, not localStorage. Tape metadata (title, note, style, corruption, audio id/source) stored separately in localStorage
-- Sound sources: RECORD (PC sound via getDisplayMedia + optional MIC mix), UPLOAD (mp3/wav/ogg/m4a, max 5MB)
-- RECORD uses getDisplayMedia({ video:true, audio:true }), video track stopped immediately. Mic opened lazily via getUserMedia only when MIC switch is ON
-- Mic switch is a physical slide switch (OFF default). Can be toggled during recording. Uses GainNode (0/1) to mix mic into the signal without reopening the stream
-- Mic switch style: vertical dark inset track, rounded metal thumb, tiny OFF (top) / ON (bottom) track labels, small LED below the track. OFF = thumb up and LED dark, ON = thumb down and LED lit green
-- MIC LED glows green when mic is ON. VFD shows "PC" or "PC + MIC" during recording
-- User audio playback runs through tape effects: hiss, wow/flutter, lowpass, dropouts driven by the CLEAN / WORN / CURSED tape wear switch
-- No PC sound came through: ghost says "No PC sound came through. Use Chrome and tick Share tab audio."
-- If MIC is ON when the share has no audio, show an inline "MIC ONLY" offer and ghost the prompt
-- Mic denied: switch snaps back to OFF, ghost explains
-- Hint under keys: "PC sound = a tab playing music. Turn MIC on to add your voice."
+- Audio blobs are stored in IndexedDB, not localStorage. Tape metadata (title, note, style, corruption, audio id) is stored separately in localStorage
+- Only uploads: mp3, wav, ogg or m4a, max 10 MB and 10 minutes. The file is decoded with Tone.js before it is accepted
+- Preview and playback go through Tone.js only. Never an HTML audio element
+- Playback runs through tape effects (hiss, wow/flutter, lowpass, dropouts) driven by the CLEAN / WORN / CURSED switch
+- Every problem gets a short, funny ghost message that says what to do next (bad file, too big, too long, missing title, rights box unticked)
 
 ## Deck
 - Dominant element — should feel like substantial vintage hardware
@@ -80,7 +58,6 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - Progress bar: filled orange, tick marks, shows time counter beside it
 - Cassette window: dark recess, corner screws, cassette centered and large
 - Controls: chunky mechanical buttons, 3D press on active
-- Each tape tints the deck accent color when inserted (CSS variable)
 
 ## Shelf
 - Physical wooden rack aesthetic

@@ -546,3 +546,56 @@
   .ug-card:hover .ug-card__art { transform: none; }
   .ug-jcard { transform: none; }
 }
+
+/* ── ADD YOUR MUSIC card ── */
+.ug-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 220px;
+  padding: 20px;
+  text-align: center;
+  color: #d8d4c8;
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px),
+    #0c0c0e;
+  border: 2px dashed #5a2a00;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, color 0.2s;
+}
+
+.ug-cta:hover,
+.ug-cta:focus-visible {
+  transform: translateY(-6px) rotate(0.4deg);
+  border-color: var(--ug-orange-hi);
+  color: #fff;
+}
+
+.ug-cta__plus {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--ug-orange-hi);
+}
+
+.ug-cta__title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 4px;
+}
+
+.ug-cta__sub {
+  font-family: 'VT323', monospace;
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: #8a8478;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ug-cta { transition: none; }
+  .ug-cta:hover,
+  .ug-cta:focus-visible { transform: none; }
+}

@@ -162,11 +162,7 @@ export function useAudioEngine() {
     setIsLoading(true);
     try {
       await Tone.start(); // unlock AudioContext on first gesture
-      if (track.generated) {
-        const buffer = await generateTrackBuffer(tape, trackSide, trackIdx);
-        player.buffer = buffer;
-        durationRef.current = buffer.duration || track.duration || 12;
-      } else if (track.audioId || (tape?.isCustom && tape?.audioSource && tape.audioSource !== 'generated')) {
+      if (track.audioId || tape?.isCustom) {
         const audioId = track.audioId || tape.audioId;
         const blob = audioId ? await getAudioBlob(audioId) : null;
         if (!blob) throw new Error('Audio blob missing');

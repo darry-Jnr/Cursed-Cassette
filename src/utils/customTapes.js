@@ -1,4 +1,5 @@
 import { validateTapeInput } from './tapeCodec.js';
+import { MAX_AUDIO_SECONDS } from './audioValidation.js';
 
 const STORAGE_KEY = 'cursed-cassette.custom-tapes.v1';
 
@@ -39,16 +40,16 @@ export function createCustomTape(input, opts = {}) {
   if (!ok) return { ok: false, errors };
 
   const note = tape.memory; // memory field used as label note
-  const audioSource = ['record', 'upload', 'generated'].includes(input?.audioSource)
-    ? input.audioSource
-    : 'generated';
+  // Every custom tape is an uploaded song ('record' is kept so tapes saved
+  // before recording was removed still load).
+  const audioSource = ['upload', 'record'].includes(input?.audioSource) ? input.audioSource : null;
   const audioId = typeof input?.audioId === 'string' && input.audioId ? input.audioId : null;
   const audioDurationRaw = Number(input?.audioDuration);
   const audioDuration = Number.isFinite(audioDurationRaw) && audioDurationRaw > 0
-    ? Math.min(30, audioDurationRaw)
+    ? Math.min(MAX_AUDIO_SECONDS, audioDurationRaw)
     : null;
 
-  if ((audioSource === 'record' || audioSource === 'upload') && !audioId) {
+  if (!audioSource || !audioId) {
     return { ok: false, errors: ['Sound required.'] };
   }
 
@@ -65,13 +66,12 @@ export function createCustomTape(input, opts = {}) {
     colors.labelAccent = `rgb(${r},${g},${b})`;
   }
 
+  // One song, so one track per side (flipping the tape plays it again)
   const baseDur = audioDuration || 12;
-  const isGenerated = audioSource === 'generated';
-  const track = (suffix) => ({
-    title: `${tape.title} ${suffix}`,
+  const track = () => ({
+    title: tape.title,
     duration: baseDur,
-    generated: isGenerated,
-    audioId: isGenerated ? undefined : audioId,
+    audioId,
     audioSource,
   });
 
@@ -84,11 +84,11 @@ export function createCustomTape(input, opts = {}) {
     corruption: tape.corruption,
     isCustom: true,
     audioSource,
-    audioId: audioId || undefined,
+    audioId,
     audioDuration: audioDuration || undefined,
     colors,
-    sideA: [track('A1'), track('A2')],
-    sideB: [track('B1'), track('B2')],
+    sideA: [track()],
+    sideB: [track()],
   };
 
   return { ok: true, tape: customTape };
@@ -102,13 +102,10 @@ export function loadCustomTapes() {
     if (!Array.isArray(parsed)) return [];
     const tapes = [];
     for (const item of parsed) {
-      const source = ['record', 'upload', 'generated'].includes(item?.audioSource)
-        ? item.audioSource
-        : (item?.audioId ? 'upload' : 'generated');
       const res = createCustomTape({
         ...item,
         memory: item?.note ?? item?.memory ?? '',
-        audioSource: source,
+        audioSource: item?.audioSource,
         audioId: typeof item?.audioId === 'string' ? item.audioId : undefined,
         audioDuration: item?.audioDuration,
       }, { id: typeof item?.id === 'string' ? item.id : undefined });
@@ -130,7 +127,7 @@ export function saveCustomTapes(tapes) {
       memory: t.note ?? t.memory ?? '',
       style: t.style,
       corruption: t.corruption,
-      audioSource: t.audioSource || 'generated',
+      audioSource: t.audioSource,
       audioId: t.audioId || undefined,
       audioDuration: t.audioDuration || undefined,
     }));

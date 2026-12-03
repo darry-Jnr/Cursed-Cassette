@@ -18,7 +18,7 @@ function App() {
   const [customTapes, setCustomTapes] = useState(() => loadCustomTapes())
   const [ghostEvent, setGhostEvent] = useState(null)
   const [undergroundOpen, setUndergroundOpen] = useState(false)
-  const { listings, creators, publishedSourceIds, profile, publish, unpublish } = useUnderground()
+  const { listings, creators, profile, publish, unpublish, setArtistName } = useUnderground()
   const lastVoiceTapeRef = useRef('')
   const pendingTapeRef = useRef(null)
   const loadTapeRef = useRef(engine.loadTape)
@@ -59,8 +59,7 @@ function App() {
 
   const handleCreateTape = useCallback((tape) => {
     setCustomTapes((prev) => upsertCustomTape(prev, tape))
-    sayGhost('tape_printed')
-  }, [sayGhost])
+  }, [])
 
   const handleEject = useCallback(() => {
     sayGhost(engine.isPlaying ? 'eject_midsong' : 'tape_ejected')
@@ -77,13 +76,14 @@ function App() {
     engine.toggleHaunted()
   }, [engine, sayGhost])
 
-  const handleImportTape = useCallback((tape) => {
-    setCustomTapes((prev) => upsertCustomTape(prev, tape))
-  }, [])
-
   // ── THE UNDERGROUND ──
   const openUnderground = useCallback(() => setUndergroundOpen(true), [])
   const closeUnderground = useCallback(() => setUndergroundOpen(false), [])
+
+  const handleAddMusic = useCallback(() => {
+    setUndergroundOpen(false)
+    sayGhost('underground_add')
+  }, [sayGhost])
 
   const handlePublishTape = useCallback((tape) => {
     const res = publish(tape)
@@ -172,15 +172,13 @@ function App() {
           <aside className="app-press-panel">
             <TapePressPanel
               isPowered={deckPowered}
-              customTapes={customTapes}
+              profileName={profile.name}
               onCreateTape={handleCreateTape}
-              onImportTape={handleImportTape}
-              onBlockedAction={triggerDeckWake}
-              onGhostMessage={handleGhostMessage}
               onPublishTape={handlePublishTape}
               onOpenUnderground={openUnderground}
-              publishedSourceIds={publishedSourceIds}
-              profileName={profile.name}
+              onSetArtistName={setArtistName}
+              onBlockedAction={triggerDeckWake}
+              onGhostMessage={handleGhostMessage}
             />
           </aside>
         </main>
@@ -194,6 +192,7 @@ function App() {
           onClose={closeUnderground}
           onLoadTape={handleLoadFromUnderground}
           onUnpublish={unpublish}
+          onAddMusic={handleAddMusic}
         />
       )}
     </div>

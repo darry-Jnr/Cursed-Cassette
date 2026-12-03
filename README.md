@@ -6,17 +6,14 @@ A haunted 1980s cassette mixtape player built for the Kiroween 2026 hackathon.
 - Cassette shelf with 5 pre-loaded spooky tapes
 - Retro cassette deck with animated reels, VU meter, LCD ticker
 - Haunted Mode — pitch warble, vibrato, green tint
-- Tape Press — record PC audio, upload files, create and publish custom tapes
+- Tape Press — upload your own song, name it, and publish it in one step
 - The Underground — a local mixtape exchange: publish your tapes, browse sample tapes and creators, load any tape on the deck. Everything is stored in your browser (no accounts, no server)
 - Ghost Guide — contextual ghost messages for every error and interaction
 
-## Recording
-The Tape Press records PC sound via `getDisplayMedia`. When you press REC, pick the browser tab that is playing music. Use Chrome and tick **Share tab audio** in the system dialog.
+## Uploading your music
+Open the Tape Press on the right (power the deck on first), pick an MP3, WAV, OGG or M4A (up to 10 MB and 10 minutes), set your artist name and a title, tick the rights box, and press **UPLOAD & PUBLISH**. The tape lands on your shelf and in The Underground. Your song is stored in your browser, so it is only audible on this device.
 
-> **Do not record copyrighted music for demos.** Use royalty-free or CC0 audio only.
-
-## Music and license
-The code is MIT licensed (see `LICENSE`). The audio is not: the nine songs in `public/tracks/` and the sounds in `public/sounds/` stay under their original licenses and are credited in [`CREDITS.md`](CREDITS.md). Please do not extract and redistribute them.
+> **Only upload music you made or have the rights to share.** Do not use copyrighted music in demos.
 
 ## Stack
 - React 19 + Vite 8

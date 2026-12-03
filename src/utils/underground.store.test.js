@@ -109,6 +109,23 @@ describe('the underground store with storage', () => {
     expect(store.getSnapshot().listings.every((l) => l.isSeed)).toBe(true);
   });
 
+  it('shows your new artist name on tapes you published before renaming', () => {
+    const me = profileMod.getProfile();
+    store.publishTape(myTape, me);
+    expect(store.getSnapshot().listings.find((l) => l.tape.id === myTape.id).creatorName).toBe(me.name);
+
+    const seen = vi.fn();
+    store.subscribe(seen);
+    profileMod.setProfileName('Dead Wire');
+    expect(seen).toHaveBeenCalled();
+
+    const snap = store.getSnapshot();
+    const mine = snap.listings.find((l) => l.tape.id === myTape.id);
+    expect(mine.creatorId).toBe(me.id);
+    expect(mine.creatorName).toBe('Dead_Wire');
+    expect(snap.creators.find((c) => c.id === me.id).name).toBe('Dead_Wire');
+  });
+
   it('refuses to publish a tape without sound', () => {
     const res = store.publishTape({ ...myTape, audioId: undefined }, profileMod.getProfile());
     expect(res.ok).toBe(false);

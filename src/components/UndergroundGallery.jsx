@@ -1,7 +1,7 @@
 import UndergroundCard from './UndergroundCard';
 
 // The whole crate, newest dubs first, with a strip of creators to browse.
-export default function UndergroundGallery({ listings, creators, profile, onOpen, onPlay, onCreator }) {
+export default function UndergroundGallery({ listings, creators, profile, onOpen, onPlay, onCreator, onAddMusic }) {
   const people = creators.filter((c) => c.count > 0);
 
   return (
@@ -23,6 +23,11 @@ export default function UndergroundGallery({ listings, creators, profile, onOpen
       </div>
 
       <div className="ug-grid">
+        <button type="button" className="ug-cta" onClick={onAddMusic}>
+          <span className="ug-cta__plus" aria-hidden="true">+</span>
+          <span className="ug-cta__title">ADD YOUR MUSIC</span>
+          <span className="ug-cta__sub">Upload a song in Tape Press and it lands here.</span>
+        </button>
         {listings.map((l, i) => (
           <UndergroundCard
             key={l.id}

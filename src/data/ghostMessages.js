@@ -133,37 +133,12 @@ GHOST_FALLBACKS.side_flipped = [
   { text: "Other side loaded. Hit PLAY, brave one.", style: "ticker" },
 ];
 
-GHOST_FALLBACKS.tape_printed = [
-  { text: "Your tape is printed. Find it on the shelf.", style: "label" },
-  { text: "Fresh cursed tape! Check the shelf.", style: "label" },
-  { text: "Dubbed and damned. It's on the shelf.", style: "label" },
-  { text: "Another tape for the pile. Go play it.", style: "label" },
-  { text: "Pressed and cursed. Look on the shelf.", style: "label" },
-  { text: "Your sound is on tape now. Forever.", style: "label" },
-  { text: "Printed. Pick it from the shelf.", style: "label" },
-  { text: "The tape is born. Load it up.", style: "label" },
-];
-
-GHOST_FALLBACKS.rec_start = [
-  { text: "Recording. Don't say anything you'd regret.", style: "ticker" },
-  { text: "REC is live. Make it spooky.", style: "ticker" },
-  { text: "Tape's rolling. Thirty seconds, no more.", style: "ticker" },
-  { text: "I'm listening. Everyone's listening.", style: "ticker" },
-  { text: "Capturing sound. Press stop whenever.", style: "ticker" },
-  { text: "Recording. Ghosts hate retakes.", style: "ticker" },
-  { text: "The red light means I'm watching.", style: "ticker" },
-  { text: "Rolling. Thirty seconds, then I cut you off.", style: "ticker" },
-];
-
-GHOST_FALLBACKS.mic_on = [
-  { text: "Mic's live. Say something haunting.", style: "whisper" },
-  { text: "Your voice joins the tape. Brave.", style: "whisper" },
-  { text: "Microphone on. I can hear you breathing.", style: "whisper" },
-  { text: "Mic open. Whisper something cursed.", style: "whisper" },
-  { text: "Now it records you too. Smile.", style: "whisper" },
-  { text: "Mic on. No takebacks.", style: "whisper" },
-  { text: "Voice mixed in. Speak up, spirit.", style: "whisper" },
-  { text: "Switch flipped. Your voice is going on tape.", style: "whisper" },
+GHOST_FALLBACKS.underground_add = [
+  { text: "Power me up, then upload on the right.", style: "label" },
+  { text: "Your song goes in the Tape Press. Right side.", style: "label" },
+  { text: "Hit UPLOAD on the right. The crate is hungry.", style: "label" },
+  { text: "Drop a song in Tape Press. Then watch the crate.", style: "label" },
+  { text: "Make something loud. Upload on the right.", style: "label" },
 ];
 
 GHOST_FALLBACKS.tape_published = [
@@ -178,18 +153,17 @@ GHOST_FALLBACKS.tape_published = [
 // Situations handled entirely on the client (not allowed by /api/ghost).
 export const LOCAL_SITUATIONS = new Set([
   'tape_published',
+  'underground_add',
   'haunted_on',
   'haunted_off',
   'tape_ejected',
   'eject_midsong',
   'side_flipped',
-  'tape_printed',
-  'rec_start',
-  'mic_on',
 ]);
 
 export const SITUATION_STYLE = {
   tape_published: 'label',
+  underground_add: 'label',
   power_off_click: 'label',
   power_on: 'whisper',
   tape_ready: 'ticker',
@@ -201,9 +175,6 @@ export const SITUATION_STYLE = {
   tape_ejected: 'label',
   eject_midsong: 'shout',
   side_flipped: 'ticker',
-  tape_printed: 'label',
-  rec_start: 'ticker',
-  mic_on: 'whisper',
 };
 
 export function getFallbackLine(situation) {
