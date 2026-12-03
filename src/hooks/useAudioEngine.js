@@ -179,7 +179,8 @@ export function useAudioEngine() {
         durationRef.current = player.buffer?.duration || track.duration || tape?.audioDuration || 12;
       } else {
         await player.load(`/tracks/${track.file}`);
-        durationRef.current = track.duration;
+        // Trust the decoded audio over the number in tapes.js, so the counter and reels stay exact
+        durationRef.current = player.buffer?.duration || track.duration;
       }
       offsetRef.current = 0;
       applyCorruptionEffects(tape, false);

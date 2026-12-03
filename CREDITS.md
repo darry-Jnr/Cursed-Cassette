@@ -1,0 +1,46 @@
+# Credits
+
+## Music
+
+The nine songs in `public/tracks/` were downloaded as free-to-use music. Their file names follow
+Pixabay's naming pattern (`artist-title-id.mp3`), so Pixabay Music is the likely source.
+**Please confirm each song's page and license before publishing**, and add the URL in the last column.
+
+Song titles are taken from the file names, because the MP3s carry no tags.
+
+| Song | Artist | File | Used on | Source page |
+|---|---|---|---|---|
+| Synth Pop | The_Mountain | `the-mountain-synth-pop.mp3` | Midnight Drive, side A | _add URL_ |
+| Pop Barcelona | VibeMode | `vibemode-pop-barcelona.mp3` | Midnight Drive, side B | _add URL_ |
+| Halloween Waltz | BombinSound | `bombinsound-halloween-waltz.mp3` | The Witching Hour, side A | _add URL_ |
+| Horror Music | KiraVale | `kiravale-horror-music.mp3` | The Witching Hour B, Ghost Static B | _add URL_ |
+| Phonk | Solarflex | `solarflex-phonk.mp3` | Ghost Static, side A | _add URL_ |
+| Pop Music | Gr0za | `gr0za-pop.mp3` | Phantom Frequencies, side A | _add URL_ |
+| Indie Pop Music | Danyvin | `danyvin-indie-pop.mp3` | Phantom Frequencies, side B | _add URL_ |
+| Country Music | TataMusic | `tatamusic-country.mp3` | Dead Air, side A | _add URL_ |
+| Christmas Tune | Twisterium | `twisterium-christmas-tune.mp3` | Dead Air, side B | _add URL_ |
+
+### License note
+
+The audio is **not** covered by this project's MIT license. Each song stays under its original
+license. Pixabay's content license allows free use in projects, including commercial ones, but does
+not allow distributing the files on their own, as they are. They are included here only as part of
+the app. Please do not extract and redistribute them.
+
+To remove or replace a song, edit `SONGS` in `src/data/tapes.js` and delete the file from
+`public/tracks/`. A test checks that every referenced file exists and no unused file is left behind.
+
+## Interface sounds
+
+The click, power and cassette sounds in `public/sounds/` come from the same kind of free library
+(file names suggest creators `universfield`, `soundreality` and `freesound_community`).
+Add the exact source pages here too.
+
+## Fonts
+
+- Bebas Neue (Ryoichi Tsunekawa), SIL Open Font License, via Google Fonts
+- VT323 (Peter Hull), SIL Open Font License, via Google Fonts
+
+## Built with
+
+React, Vite, Tone.js, lz-string, Vitest and fast-check. Built with Kiro for the Kiroween 2026 hackathon.

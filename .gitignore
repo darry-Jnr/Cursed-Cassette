@@ -11,12 +11,6 @@ node_modules
 dist
 dist-ssr
 *.local
-# Original freesound source files (renamed copies are committed)
-public/tracks/155139__*
-public/tracks/274379__*
-public/tracks/553486__*
-public/tracks/749551__*
-public/tracks/864248__*
 # Unused Vite default assets
 src/assets/hero.png
 src/assets/react.svg

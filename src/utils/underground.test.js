@@ -179,7 +179,7 @@ describe('underground: seed tapes', () => {
       expect(s.creatorId.startsWith('seed-')).toBe(true);
       expect(s.id).toBe(`ug-${s.tape.id}`);
       [...s.tape.sideA, ...s.tape.sideB].forEach((t) => {
-        expect(t.file).toMatch(/\.wav$/);
+        expect(t.file).toMatch(/\.mp3$/);
         expect(t.duration).toBeGreaterThan(0);
       });
     });

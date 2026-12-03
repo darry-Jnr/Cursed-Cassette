@@ -1,15 +1,28 @@
 // Cursed Cassette — Tape Definitions
-// Each tape has a unique identity, color palette, and two sides of tracks.
-// Tracks reference WAV files in /public/tracks/
+// Each tape has a unique identity, a color palette, and two sides of tracks.
+// Songs are MP3s in /public/tracks/. See CREDITS.md for who made them and under what terms.
 //
-// Source files and their durations:
-//   dark-ambient-drones  → 29s
-//   creepy-music-box     → 67s
-//   haunting-piano       → 47s
-//   industrial-ambient   → 30s
-//   ghost-ragtime        → 36s
+// Song titles are taken from the file names (the MP3s carry no tags). Fix any title here.
+// `duration` is the measured length in seconds. The audio engine reads the real length from
+// the decoded audio, so this is only used for display and as a fallback.
 //
-// All tracks are loops — Tone.Player loops them for the full cassette experience.
+// Nine songs cover ten sides, so Ghost Static side B reuses Horror Music.
+// Add a tenth song and swap it in there.
+
+const SONGS = {
+  halloweenWaltz: { title: "Halloween Waltz", artist: "BombinSound", file: "bombinsound-halloween-waltz.mp3", duration: 65.8 },
+  horrorMusic:    { title: "Horror Music",    artist: "KiraVale",    file: "kiravale-horror-music.mp3",       duration: 145.0 },
+  phonk:          { title: "Phonk",           artist: "Solarflex",   file: "solarflex-phonk.mp3",             duration: 33.7 },
+  synthPop:       { title: "Synth Pop",       artist: "The_Mountain", file: "the-mountain-synth-pop.mp3",     duration: 213.6 },
+  popBarcelona:   { title: "Pop Barcelona",   artist: "VibeMode",    file: "vibemode-pop-barcelona.mp3",      duration: 92.0 },
+  indiePop:       { title: "Indie Pop Music", artist: "Danyvin",     file: "danyvin-indie-pop.mp3",           duration: 141.7 },
+  pop:            { title: "Pop Music",       artist: "Gr0za",       file: "gr0za-pop.mp3",                   duration: 129.2 },
+  country:        { title: "Country Music",   artist: "TataMusic",   file: "tatamusic-country.mp3",           duration: 93.1 },
+  christmasTune:  { title: "Christmas Tune",  artist: "Twisterium",  file: "twisterium-christmas-tune.mp3",   duration: 94.9 },
+};
+
+// Each track is its own object so a tape can be edited without touching the others.
+const track = (song) => ({ ...song });
 
 export const TAPES = [
   {
@@ -26,14 +39,8 @@ export const TAPES = [
       text: "#1a0a2e",
       window: "#0a0514",
     },
-    sideA: [
-      { title: "Neon Fog",        file: "midnight-drive-a1.wav", duration: 29 },
-      { title: "Overpass at 3AM", file: "midnight-drive-a2.wav", duration: 47 },
-    ],
-    sideB: [
-      { title: "Tunnel Vision",   file: "midnight-drive-b1.wav", duration: 30 },
-      { title: "Exit 666",        file: "midnight-drive-b2.wav", duration: 36 },
-    ],
+    sideA: [track(SONGS.synthPop)],
+    sideB: [track(SONGS.popBarcelona)],
   },
   {
     id: "witching-hour",
@@ -49,14 +56,8 @@ export const TAPES = [
       text: "#2e0a0a",
       window: "#140303",
     },
-    sideA: [
-      { title: "Black Candle",      file: "witching-hour-a1.wav", duration: 67 },
-      { title: "Séance Static",     file: "witching-hour-a2.wav", duration: 29 },
-    ],
-    sideB: [
-      { title: "Hex & Hiss",        file: "witching-hour-b1.wav", duration: 47 },
-      { title: "Cursed Frequency",  file: "witching-hour-b2.wav", duration: 30 },
-    ],
+    sideA: [track(SONGS.halloweenWaltz)],
+    sideB: [track(SONGS.horrorMusic)],
   },
   {
     id: "ghost-static",
@@ -72,14 +73,8 @@ export const TAPES = [
       text: "#0a1a0a",
       window: "#030a03",
     },
-    sideA: [
-      { title: "White Noise Waltz", file: "ghost-static-a1.wav", duration: 36 },
-      { title: "Apparition FM",     file: "ghost-static-a2.wav", duration: 67 },
-    ],
-    sideB: [
-      { title: "Poltergeist Pulse", file: "ghost-static-b1.wav", duration: 29 },
-      { title: "Dead Channel",      file: "ghost-static-b2.wav", duration: 47 },
-    ],
+    sideA: [track(SONGS.phonk)],
+    sideB: [track(SONGS.horrorMusic)], // reused until a tenth song is added
   },
   {
     id: "phantom-frequencies",
@@ -95,14 +90,8 @@ export const TAPES = [
       text: "#0a1a1a",
       window: "#030a0a",
     },
-    sideA: [
-      { title: "Signal from Beyond",  file: "phantom-freq-a1.wav", duration: 30 },
-      { title: "Ectoplasm Echo",      file: "phantom-freq-a2.wav", duration: 36 },
-    ],
-    sideB: [
-      { title: "Haunted Carrier Wave",file: "phantom-freq-b1.wav", duration: 67 },
-      { title: "Void Transmission",   file: "phantom-freq-b2.wav", duration: 29 },
-    ],
+    sideA: [track(SONGS.pop)],
+    sideB: [track(SONGS.indiePop)],
   },
   {
     id: "dead-air",
@@ -118,16 +107,13 @@ export const TAPES = [
       text: "#111111",
       window: "#050505",
     },
-    sideA: [
-      { title: "Flatline",             file: "dead-air-a1.wav", duration: 47 },
-      { title: "Nothing Plays Here",   file: "dead-air-a2.wav", duration: 30 },
-    ],
-    sideB: [
-      { title: "The Last Broadcast",   file: "dead-air-b1.wav", duration: 36 },
-      { title: "Silence Has a Sound",  file: "dead-air-b2.wav", duration: 67 },
-    ],
+    sideA: [track(SONGS.country)],
+    sideB: [track(SONGS.christmasTune)],
   },
 ];
+
+// Every distinct song, for credits and checks
+export const ALL_SONGS = Object.values(SONGS);
 
 // Helper: get a tape by id
 export const getTapeById = (id) => TAPES.find((t) => t.id === id) ?? null;
