@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import CassetteTape from './CassetteTape';
+import { playUiSound } from '../utils/uiSounds';
 import './TapeShelf.css';
 
 export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect, isPowered = true, onBlockedAction }) {
@@ -12,6 +13,7 @@ export default function TapeShelf({ tapes, loadedTapeId, onTapeSelect, isPowered
       return;
     }
     setPickingUp(tape.id);
+    playUiSound('tapeInsert');
     setTimeout(() => {
       setPickingUp(null);
       onTapeSelect(tape);

@@ -6,6 +6,7 @@ import { useAudioEngine } from './hooks/useAudioEngine'
 import { TAPES } from './data/tapes'
 import { loadCustomTapes, saveCustomTapes, upsertCustomTape } from './utils/customTapes'
 import { readTapeMemory, stopGhostVoice } from './utils/ghostVoice'
+import { preloadUiSounds } from './utils/uiSounds'
 import './App.css'
 
 function App() {
@@ -15,6 +16,10 @@ function App() {
   const [customTapes, setCustomTapes] = useState(() => loadCustomTapes())
   const [ghostEvent, setGhostEvent] = useState(null)
   const lastVoiceTapeRef = useRef('')
+
+  useEffect(() => {
+    preloadUiSounds()
+  }, [])
 
   useEffect(() => {
     saveCustomTapes(customTapes)

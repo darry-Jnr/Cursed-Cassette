@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import CassetteTape from './CassetteTape';
 import DeckControls from './DeckControls';
 import GhostGuide from './GhostGuide';
+import { playUiSound } from '../utils/uiSounds';
 import './CassetteDeck.css';
 
 const BOOT_MESSAGES = [
@@ -71,6 +72,22 @@ export default function CassetteDeck({
   }, [isPowered, isPlaying, onPause]);
 
   useEffect(() => () => clearInterval(bootTimerRef.current), []);
+
+  const handlePowerClick = useCallback(() => {
+    playUiSound('power');
+    if (isPowered) powerOff();
+    else powerOn();
+  }, [isPowered, powerOff, powerOn]);
+
+  const handleEjectClick = useCallback(() => {
+    playUiSound('tapeClose');
+    onEject?.();
+  }, [onEject]);
+
+  const handleHauntedClick = useCallback(() => {
+    playUiSound('button');
+    onHauntedToggle?.();
+  }, [onHauntedToggle]);
 
   const powered = isPowered && !isBooting;
   const combinedWake = (wakeSignal || 0) + internalWake;
@@ -149,7 +166,7 @@ export default function CassetteDeck({
                 isPowered ? 'cassette-deck__power-btn--on'      : '',
                 isBooting ? 'cassette-deck__power-btn--booting' : '',
               ].join(' ')}
-              onClick={isPowered ? powerOff : powerOn}
+              onClick={handlePowerClick}
               aria-pressed={isPowered}
               title={isPowered ? 'Power off' : 'Power on'}
             >
@@ -242,7 +259,7 @@ export default function CassetteDeck({
             <button
               ref={homeRef}
               className={`cassette-deck__haunted-toggle ${isHaunted ? 'cassette-deck__haunted-toggle--on' : ''}`}
-              onClick={powered ? onHauntedToggle : undefined}
+              onClick={powered ? handleHauntedClick : undefined}
               disabled={!powered}
             >
               <span className="cassette-deck__haunted-icon">👻</span>
@@ -251,7 +268,7 @@ export default function CassetteDeck({
 
             <button
               className="cassette-deck__eject-btn"
-              onClick={powered ? onEject : undefined}
+              onClick={powered ? handleEjectClick : undefined}
               disabled={!tape || !powered}
             >
               ▲ EJECT

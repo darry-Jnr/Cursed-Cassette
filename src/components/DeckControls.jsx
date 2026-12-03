@@ -1,3 +1,4 @@
+import { playUiSound } from '../utils/uiSounds';
 import './DeckControls.css';
 
 const BUTTONS = [
@@ -34,7 +35,10 @@ export default function DeckControls({
                 isActive ? 'deck-btn--active'  : '',
                 disabled ? 'deck-btn--disabled' : '',
               ].join(' ')}
-              onClick={disabled ? undefined : handlers[btn.action]}
+              onClick={disabled ? undefined : () => {
+                playUiSound('button');
+                handlers[btn.action]?.();
+              }}
               disabled={disabled}
               aria-label={btn.text}
               title={btn.text}

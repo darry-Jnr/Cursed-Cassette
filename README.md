@@ -1,16 +1,36 @@
-# React + Vite
+# Cursed Cassette
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A haunted 1980s cassette mixtape player built for the Kiroween 2026 hackathon.
 
-Currently, two official plugins are available:
+## Features
+- Cassette shelf with 5 pre-loaded spooky tapes
+- Retro cassette deck with animated reels, VU meter, LCD ticker
+- Haunted Mode — pitch warble, vibrato, green tint
+- Tape Press — record PC audio, upload files, create and share custom tapes
+- Ghost Guide — contextual ghost messages for every error and interaction
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Recording
+The Tape Press records PC sound via `getDisplayMedia`. When you press REC, pick the browser tab that is playing music. Use Chrome and tick **Share tab audio** in the system dialog.
 
-## React Compiler
+> **Do not record copyrighted music for demos.** Use royalty-free or CC0 audio only. The included tracks are sourced from Freesound.org under CC0 licenses.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
+- React 19 + Vite 8
+- Tone.js 15 (audio engine, Haunted Mode effects)
+- Pure CSS + SVG (no WebGL, no 3D library)
 
-## Expanding the ESLint configuration
+## Development
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Build
+```bash
+npm run build
+```
+
+## Tests
+```bash
+npm test
+```

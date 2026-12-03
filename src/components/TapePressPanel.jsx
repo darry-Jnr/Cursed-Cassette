@@ -3,9 +3,8 @@ import { encodeTape, decodeTape } from '../utils/tapeCodec.js';
 import { createCustomTape } from '../utils/customTapes.js';
 import { putAudioBlob } from '../utils/audioStore.js';
 import { validateUploadFile, validateRecordingDuration, MAX_RECORD_SECONDS } from '../utils/audioValidation.js';
+import { playUiSound } from '../utils/uiSounds.js';
 import './TapePressPanel.css';
-
-const SOUND_SOURCES = ['record', 'upload'];
 
 function sanitizeForInput(text, maxLen) {
   return String(text ?? '').replace(/<[^>]*>/g, '').slice(0, maxLen);
@@ -22,6 +21,12 @@ function formatTime(sec) {
   const r = s % 60;
   return `${m}:${String(r).padStart(2, '0')}`;
 }
+
+const WEAR_POSITIONS = [
+  { label: 'CLEAN', value: 0 },
+  { label: 'WORN', value: 35 },
+  { label: 'CURSED', value: 80 },
+];
 
 export default function TapePressPanel({
   isPowered = false,
@@ -47,8 +52,10 @@ export default function TapePressPanel({
   const [audioName, setAudioName] = useState('');
   const [previewUrl, setPreviewUrl] = useState('');
   const [isRecording, setIsRecording] = useState(false);
+  const [recordingKind, setRecordingKind] = useState('pc'); // pc | pc-mic | mic
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [level, setLevel] = useState(0);
+  const [micOnlyOffer, setMicOnlyOffer] = useState(false);
 
   // SHARE state
   const [shareTapeId, setShareTapeId] = useState('');
@@ -58,6 +65,17 @@ export default function TapePressPanel({
 
   const mediaRecorderRef = useRef(null);
   const mediaStreamRef = useRef(null);
+  // ── NEW: PC SOUND + MIC REFS ──
+  const pcStreamRef    = useRef(null);  // getDisplayMedia stream
+  const micStreamRef   = useRef(null);  // getUserMedia stream (opened lazily)
+  const micSourceRef   = useRef(null);  // MediaStreamAudioSourceNode for mic
+  const pcGainRef      = useRef(null);  // GainNode for PC audio (always 1)
+  const micGainRef     = useRef(null);  // GainNode for mic (0 or 1)
+  const destNodeRef    = useRef(null);  // MediaStreamAudioDestinationNode
+  const [micOn, setMicOn] = useState(false);  // MIC switch state
+  const micOnRef       = useRef(false);       // sync mirror for async handlers
+  const recordingKindRef = useRef('pc');      // what the active capture contains
+
   const chunksRef = useRef([]);
   const recordTimerRef = useRef(null);
   const recordStartRef = useRef(0);
@@ -65,6 +83,7 @@ export default function TapePressPanel({
   const audioCtxRef = useRef(null);
   const analyserRef = useRef(null);
   const previewAudioRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const customOptions = useMemo(() => customTapes.filter(t => t.isCustom), [customTapes]);
   const selectedShareTape = customOptions.find(t => t.id === shareTapeId) || customOptions[0] || null;
@@ -76,6 +95,7 @@ export default function TapePressPanel({
     });
   };
 
+  // ── Release all audio tracks and Web Audio nodes ──
   const stopLevelMeter = () => {
     if (levelRafRef.current) cancelAnimationFrame(levelRafRef.current);
     levelRafRef.current = 0;
@@ -87,24 +107,44 @@ export default function TapePressPanel({
       audioCtxRef.current = null;
       ctx.close?.().catch(() => {});
     }
+    pcGainRef.current  = null;
+    micGainRef.current = null;
+    micSourceRef.current = null;
+    destNodeRef.current = null;
   };
 
-  const stopMediaStream = () => {
-    if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach(t => t.stop());
-      mediaStreamRef.current = null;
+  const stopAllStreams = ({ keepMic = false } = {}) => {
+    [pcStreamRef, mediaStreamRef].forEach(ref => {
+      if (ref.current) {
+        ref.current.getTracks().forEach(t => t.stop());
+        ref.current = null;
+      }
+    });
+    if (!keepMic) {
+      if (micStreamRef.current) {
+        micStreamRef.current.getTracks().forEach(t => t.stop());
+        micStreamRef.current = null;
+      }
+      micOnRef.current = false;
+      setMicOn(false);
     }
   };
 
-  const stopRecordingInternal = () => {
+  const stopRecordingInternal = ({ keepMic = false } = {}) => {
     if (recordTimerRef.current) {
       clearInterval(recordTimerRef.current);
       recordTimerRef.current = null;
     }
-    stopLevelMeter();
     const rec = mediaRecorderRef.current;
     if (rec && rec.state !== 'inactive') {
-      try { rec.stop(); } catch { /* ignore */ }
+      try { rec.stop(); } catch {
+        stopLevelMeter();
+        stopAllStreams({ keepMic });
+        setIsRecording(false);
+      }
+    } else {
+      stopLevelMeter();
+      stopAllStreams({ keepMic });
     }
   };
 
@@ -112,10 +152,26 @@ export default function TapePressPanel({
     if (recordTimerRef.current) clearInterval(recordTimerRef.current);
     if (levelRafRef.current) cancelAnimationFrame(levelRafRef.current);
     try { mediaRecorderRef.current?.state !== 'inactive' && mediaRecorderRef.current?.stop(); } catch { /* ignore */ }
-    stopMediaStream();
+    stopAllStreams();
     stopLevelMeter();
     clearPreviewUrl();
   }, []);
+
+  // Powering off cancels the capture and releases the mic.
+  useEffect(() => {
+    if (isPowered) return;
+    const id = setTimeout(() => {
+      stopRecordingInternal();
+      stopAllStreams();
+      stopLevelMeter();
+      setIsRecording(false);
+      setRecordingKind('pc');
+      recordingKindRef.current = 'pc';
+      setMicOnlyOffer(false);
+    }, 0);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPowered]);
 
   const ghostError = (text) => {
     onGhostMessage?.({ text, style: 'shout' });
@@ -132,15 +188,22 @@ export default function TapePressPanel({
     onBlockedAction?.();
   };
 
-  const resetAudio = () => {
-    stopRecordingInternal();
-    stopMediaStream();
+  const resetAudio = ({ keepMic = false } = {}) => {
+    stopRecordingInternal({ keepMic });
+    stopAllStreams({ keepMic });
     clearPreviewUrl();
     setAudioBlob(null);
     setAudioDuration(0);
     setAudioName('');
     setRecordSeconds(0);
     setIsRecording(false);
+    setRecordingKind('pc');
+    recordingKindRef.current = 'pc';
+    setMicOnlyOffer(false);
+    if (!keepMic) {
+      micOnRef.current = false;
+      setMicOn(false);
+    }
   };
 
   const handleSourceChange = (src) => {
@@ -149,16 +212,17 @@ export default function TapePressPanel({
     resetAudio();
   };
 
+  // ── Level meter from a mixed destination stream ──
   const startLevelMeter = (stream) => {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      const ctx = new Ctx();
+      const ctx = audioCtxRef.current || new Ctx();
+      audioCtxRef.current = ctx;
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
       source.connect(analyser);
-      audioCtxRef.current = ctx;
       analyserRef.current = analyser;
       const data = new Uint8Array(analyser.frequencyBinCount);
       const tick = () => {
@@ -168,82 +232,290 @@ export default function TapePressPanel({
           const v = (data[i] - 128) / 128;
           sum += v * v;
         }
-        const rms = Math.sqrt(sum / data.length);
-        setLevel(Math.min(100, Math.round(rms * 180)));
+        setLevel(Math.min(100, Math.round(Math.sqrt(sum / data.length) * 180)));
         levelRafRef.current = requestAnimationFrame(tick);
       };
       tick();
+    } catch { /* ignore */ }
+  };
+
+  // ── Open the mic stream on the first flip to ON ──
+  const openMicStream = async () => {
+    if (micStreamRef.current) return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Microphone is not available in this browser.');
+    }
+    const micStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+      }
+    });
+    micStreamRef.current = micStream;
+  };
+
+  // Connect the already-open mic stream into the current recording graph.
+  const connectMicSource = () => {
+    const ctx = audioCtxRef.current;
+    const micGain = micGainRef.current;
+    if (!ctx || !micGain || !micStreamRef.current || micSourceRef.current) return;
+    const micSource = ctx.createMediaStreamSource(micStreamRef.current);
+    micSource.connect(micGain);
+    micSourceRef.current = micSource;
+  };
+
+  const setMicGain = (value) => {
+    const ctx = audioCtxRef.current;
+    if (!ctx || !micGainRef.current) return;
+    micGainRef.current.gain.setTargetAtTime(value, ctx.currentTime, 0.05);
+  };
+
+  // ── MIC SWITCH toggle (can fire during recording) ──
+  const handleMicToggle = async () => {
+    if (!isPowered || printing) return;
+    playUiSound('button');
+    setMicOnlyOffer(false);
+
+    if (micOnRef.current) {
+      // Turn mic OFF — keep the stream open but silent via gain 0.
+      micOnRef.current = false;
+      setMicOn(false);
+      setMicGain(0);
+      return;
+    }
+
+    // Turn mic ON — open on first use, then unmute.
+    try {
+      await openMicStream();
     } catch {
-      // ignore level meter failures
+      micOnRef.current = false;
+      setMicOn(false);
+      ghostError('Mic denied. Flip the switch and allow microphone access.');
+      return;
+    }
+
+    micOnRef.current = true;
+    setMicOn(true);
+    if (isRecording) {
+      connectMicSource();
+      setMicGain(1);
+      if (recordingKindRef.current !== 'mic') {
+        recordingKindRef.current = 'pc-mic';
+        setRecordingKind('pc-mic');
+      }
     }
   };
 
-  const startRecording = async () => {
-    if (!isPowered || printing || isRecording) return;
-    resetAudio();
-    if (!navigator.mediaDevices?.getUserMedia) {
-      ghostError('No mic access here. Use UPLOAD or GENERATED.');
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaStreamRef.current = stream;
-      chunksRef.current = [];
-      const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? { mimeType: 'audio/webm;codecs=opus' }
-        : undefined;
-      const rec = new MediaRecorder(stream, options);
-      mediaRecorderRef.current = rec;
+  // ── Shared recorder setup for PC and mic-only captures ──
+  const beginRecording = (stream, kind) => {
+    chunksRef.current = [];
+    const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? { mimeType: 'audio/webm;codecs=opus' }
+      : undefined;
+    const rec = new MediaRecorder(stream, options);
+    mediaRecorderRef.current = rec;
 
-      rec.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      rec.onstop = () => {
-        const elapsed = Math.min(MAX_RECORD_SECONDS, (Date.now() - recordStartRef.current) / 1000);
-        const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' });
-        stopMediaStream();
-        stopLevelMeter();
-        setIsRecording(false);
-        if (recordTimerRef.current) { clearInterval(recordTimerRef.current); recordTimerRef.current = null; }
+    rec.ondataavailable = (e) => {
+      if (e.data?.size > 0) chunksRef.current.push(e.data);
+    };
 
-        const durCheck = validateRecordingDuration(elapsed);
-        if (!durCheck.ok || blob.size <= 0) {
-          ghostError(durCheck.error || 'Recording failed. Try again.');
-          return;
-        }
-        clearPreviewUrl();
-        const url = URL.createObjectURL(blob);
-        setAudioBlob(blob);
-        setAudioDuration(elapsed);
-        setAudioName('Mic recording');
-        setPreviewUrl(url);
-      };
-
-      // eslint-disable-next-line react-hooks/purity -- event handler
-      recordStartRef.current = Date.now();
-      setRecordSeconds(0);
-      setIsRecording(true);
-      startLevelMeter(stream);
-      rec.start(250);
-
-      recordTimerRef.current = setInterval(() => {
-        const elapsed = (Date.now() - recordStartRef.current) / 1000;
-        setRecordSeconds(Math.min(MAX_RECORD_SECONDS, elapsed));
-        if (elapsed >= MAX_RECORD_SECONDS) {
-          stopRecordingInternal();
-        }
-      }, 100);
-    } catch {
-      stopMediaStream();
+    rec.onstop = () => {
+      const elapsed = Math.min(MAX_RECORD_SECONDS, (Date.now() - recordStartRef.current) / 1000);
+      const blob = new Blob(chunksRef.current, { type: rec.mimeType || 'audio/webm' });
+      const finalKind = recordingKindRef.current;
+      stopAllStreams();
       stopLevelMeter();
       setIsRecording(false);
-      ghostError('Mic denied. Allow microphone access, then try RECORD.');
+      setRecordingKind('pc');
+      recordingKindRef.current = 'pc';
+      if (recordTimerRef.current) { clearInterval(recordTimerRef.current); recordTimerRef.current = null; }
+
+      const durCheck = validateRecordingDuration(elapsed);
+      if (!durCheck.ok || blob.size <= 0) {
+        ghostError(durCheck.error || 'Recording was empty. Try again.');
+        return;
+      }
+      clearPreviewUrl();
+      const url = URL.createObjectURL(blob);
+      setAudioBlob(blob);
+      setAudioDuration(elapsed);
+      setAudioName(finalKind === 'mic' ? 'Mic recording' : finalKind === 'pc-mic' ? 'PC + Mic recording' : 'PC recording');
+      setPreviewUrl(url);
+    };
+
+    recordingKindRef.current = kind;
+    setRecordingKind(kind);
+    recordStartRef.current = Date.now();
+    setRecordSeconds(0);
+    setIsRecording(true);
+    rec.start(250);
+
+    recordTimerRef.current = setInterval(() => {
+      const elapsed = (Date.now() - recordStartRef.current) / 1000;
+      setRecordSeconds(Math.min(MAX_RECORD_SECONDS, elapsed));
+      if (elapsed >= MAX_RECORD_SECONDS) stopRecordingInternal();
+    }, 100);
+  };
+
+  // ── START RECORDING (PC sound + optional mic) ──
+  const startRecording = async () => {
+    if (!isPowered || printing || isRecording) return;
+
+    const keepMic = micOnRef.current;
+    resetAudio({ keepMic });
+    setMicOnlyOffer(false);
+
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      stopAllStreams();
+      ghostError('This browser cannot share PC sound. Use Chrome and tick "Share tab audio".');
+      return;
+    }
+
+    let pcStream;
+    try {
+      pcStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    } catch {
+      stopAllStreams();
+      ghostError('Screen share cancelled. Try again and tick "Share tab audio".');
+      return;
+    }
+
+    // Stop the video track immediately — we only want audio.
+    pcStream.getVideoTracks().forEach(t => t.stop());
+
+    const pcAudioTracks = pcStream.getAudioTracks();
+    if (pcAudioTracks.length === 0) {
+      pcStream.getTracks().forEach(t => t.stop());
+      ghostError('No PC sound came through. Use Chrome and tick Share tab audio.');
+      if (micOnRef.current) {
+        setMicOnlyOffer(true);
+        ghostError('MIC is ON — record your mic only?');
+      }
+      return;
+    }
+
+    pcStreamRef.current = pcStream;
+
+    try {
+      // Build Web Audio mixing graph.
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) throw new Error('Web Audio is not available in this browser.');
+      const ctx = new Ctx();
+      audioCtxRef.current = ctx;
+
+      const dest = ctx.createMediaStreamDestination();
+      destNodeRef.current = dest;
+
+      // PC gain (always 1).
+      const pcGain = ctx.createGain();
+      pcGain.gain.value = 1;
+      pcGainRef.current = pcGain;
+      const pcSource = ctx.createMediaStreamSource(new MediaStream(pcAudioTracks));
+      pcSource.connect(pcGain);
+      pcGain.connect(dest);
+
+      // Mic gain (0 by default, 1 when MIC is ON).
+      const micGain = ctx.createGain();
+      micGain.gain.value = 0;
+      micGainRef.current = micGain;
+      micGain.connect(dest);
+
+      let kind = 'pc';
+      if (micOnRef.current) {
+        try {
+          await openMicStream();
+          connectMicSource();
+          micGain.gain.setValueAtTime(1, ctx.currentTime);
+          kind = 'pc-mic';
+        } catch {
+          micOnRef.current = false;
+          setMicOn(false);
+          ghostError('Mic denied. Recording PC sound only.');
+        }
+      }
+
+      // Level meter on the mixed output.
+      startLevelMeter(dest.stream);
+
+      // If the user ends the screen share from the browser bar.
+      pcAudioTracks.forEach(track => {
+        track.onended = () => {
+          if (mediaRecorderRef.current?.state !== 'inactive') {
+            stopRecordingInternal();
+          }
+        };
+      });
+
+      beginRecording(dest.stream, kind);
+    } catch (err) {
+      stopAllStreams();
+      stopLevelMeter();
+      ghostError(err?.message || 'Could not start recording. Try again.');
+    }
+  };
+
+  // ── MIC-ONLY FALLBACK (offered when the share has no audio) ──
+  const startMicOnlyRecording = async () => {
+    if (!isPowered || printing || isRecording) return;
+    playUiSound('button');
+    if (!micOnRef.current) {
+      setMicOnlyOffer(false);
+      ghostError('Flip MIC on first, then record.');
+      return;
+    }
+
+    resetAudio({ keepMic: true });
+    setMicOnlyOffer(false);
+
+    try {
+      await openMicStream();
+    } catch {
+      micOnRef.current = false;
+      setMicOn(false);
+      ghostError('Mic denied. Allow microphone access, then try again.');
+      return;
+    }
+
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) throw new Error('Web Audio is not available in this browser.');
+      const ctx = new Ctx();
+      audioCtxRef.current = ctx;
+
+      const dest = ctx.createMediaStreamDestination();
+      destNodeRef.current = dest;
+
+      const micGain = ctx.createGain();
+      micGain.gain.value = 1;
+      micGainRef.current = micGain;
+      micGain.connect(dest);
+      connectMicSource();
+
+      startLevelMeter(dest.stream);
+      beginRecording(dest.stream, 'mic');
+    } catch (err) {
+      stopAllStreams();
+      stopLevelMeter();
+      ghostError(err?.message || 'Could not record mic only. Try again.');
     }
   };
 
   const stopRecording = () => {
     if (!isRecording) return;
     stopRecordingInternal();
+  };
+
+  // The big round REC key starts/stops the PC capture directly.
+  const handleRecKey = () => {
+    if (!isPowered || printing) return;
+    playUiSound('button');
+    if (isRecording) {
+      stopRecording();
+      return;
+    }
+    if (soundSource !== 'record') setSoundSource('record');
+    startRecording();
   };
 
   const handleUpload = async (e) => {
@@ -275,8 +547,17 @@ export default function TapePressPanel({
     };
   };
 
+  // UPLOAD is a direct shortcut to the file picker.
+  const handleUploadKey = () => {
+    if (!isPowered || printing) return;
+    playUiSound('button');
+    if (soundSource !== 'upload') handleSourceChange('upload');
+    fileInputRef.current?.click();
+  };
+
   const previewAudio = () => {
     if (!previewUrl) return;
+    playUiSound('button');
     try {
       if (previewAudioRef.current) {
         previewAudioRef.current.pause();
@@ -301,7 +582,7 @@ export default function TapePressPanel({
       return;
     }
     if (!hasSound) {
-      ghostError('Pick a sound first: RECORD or UPLOAD.');
+      ghostError('Pick a sound first: PC SOUND or UPLOAD.');
       return;
     }
 
@@ -409,17 +690,25 @@ export default function TapePressPanel({
     setTimeout(() => { setPrinting(false); setPrintMsg(''); }, 900);
   };
 
-  // Derive display text for the VFD
-  const vfdLine1 = isRecording
-    ? `REC  ${formatTime(recordSeconds)}`
-    : title
-      ? title.toUpperCase().slice(0, 18)
-      : tab === 'share' ? 'SHARE MODE' : 'READY';
-  const vfdLine2 = isRecording
-    ? '● RECORDING...'
-    : audioBlob
-      ? `LOADED  ${formatTime(audioDuration)}`
-      : soundSource === 'upload' ? 'INSERT FILE' : 'NO INPUT';
+  // Derived display state for the merged VFD window.
+  const wearIndex = corruption >= 60 ? 2 : corruption >= 15 ? 1 : 0;
+  const displayStatus = !isPowered
+    ? 'OFF'
+    : isRecording
+      ? 'REC'
+      : audioBlob
+        ? 'FILE LOADED'
+        : tab === 'share' ? 'SHARE MODE' : 'READY';
+  const displayTime = isRecording ? recordSeconds : audioBlob ? audioDuration : 0;
+  const displayDetail = !isPowered
+    ? '- - -'
+    : isRecording
+      ? (recordingKind === 'mic' ? 'MIC INPUT' : recordingKind === 'pc-mic' || micOn ? 'PC + MIC' : 'PC SOUND')
+      : audioBlob
+        ? audioName
+        : tab === 'share'
+          ? 'SEND / RECEIVE'
+          : title ? title.toUpperCase() : 'PC SOUND / FILE READY';
 
   return (
     <div
@@ -439,20 +728,61 @@ export default function TapePressPanel({
           <span className="tp-nameplate__brand">TAPE PRESS</span>
           <span className="tp-nameplate__model">CC-DUB II</span>
         </div>
-        <div className="tp-nameplate__sticker">
-          DUAL CASSETTE · HI-FI · TYPE II
+        <div className="tp-nameplate__badges">
+          <span className="tp-badge">STEREO</span>
+          <span className="tp-badge">DOLBY NR</span>
+          <span className="tp-badge">TYPE II</span>
         </div>
       </div>
 
-      {/* ── VFD DISPLAY ── */}
-      <div className="tp-vfd" aria-live="polite" aria-label="Status display">
-        <div className="tp-vfd__scanlines" aria-hidden="true" />
-        <div className="tp-vfd__content">
-          <span className="tp-vfd__line tp-vfd__line--main">{vfdLine1}</span>
-          <span className="tp-vfd__line tp-vfd__line--sub">{isPowered ? vfdLine2 : '- - -'}</span>
+      {/* ── MERGED VFD DISPLAY ── */}
+      <div
+        className={`tp-display ${isRecording ? 'tp-display--rec' : ''} ${!isPowered ? 'tp-display--off' : ''}`}
+        aria-live="polite"
+        aria-label="Status display"
+      >
+        <div className="tp-display__scanlines" aria-hidden="true" />
+        <div className="tp-display__main">
+          <span className="tp-display__status-wrap">
+            {isRecording && <span className="tp-display__rec-dot" aria-hidden="true" />}
+            <span className="tp-display__status">{displayStatus}</span>
+          </span>
+          <span className="tp-display__timer">
+            {formatTime(displayTime)}
+            {isRecording && <span className="tp-display__limit"> / 0:30</span>}
+          </span>
         </div>
-        <div className={`tp-vfd__rec-badge ${isRecording ? 'tp-vfd__rec-badge--on' : ''}`} aria-hidden="true">
-          REC
+        <div className="tp-display__meta">
+          <span className="tp-display__detail" title={displayDetail}>{displayDetail}</span>
+          {audioBlob && !isRecording && (
+            <span className="tp-display__actions">
+              <button
+                type="button"
+                className="tp-display__key"
+                onClick={previewAudio}
+                disabled={!isPowered || printing}
+                aria-label="Preview audio"
+              >
+                ▶
+              </button>
+            </span>
+          )}
+        </div>
+        <div className="tp-display__meter" aria-hidden="true">
+          {Array.from({ length: 16 }, (_, i) => {
+            const threshold = ((i + 1) / 16) * 100;
+            const on = isPowered && level >= threshold;
+            return (
+              <span
+                key={i}
+                className={[
+                  'tp-meter__seg',
+                  on ? 'tp-meter__seg--on' : '',
+                  i >= 12 ? 'tp-meter__seg--peak' : '',
+                ].join(' ')}
+              />
+            );
+          })}
         </div>
       </div>
 
@@ -475,7 +805,7 @@ export default function TapePressPanel({
       {/* ── BODY ── */}
       <div className="tp-body">
         {tab === 'create' ? (
-          <div className="tp-section">
+          <div className="tp-section tp-create">
 
             {/* TITLE */}
             <div className="tp-field">
@@ -493,141 +823,121 @@ export default function TapePressPanel({
               </div>
             </div>
 
-            <div className="tp-separator"><span>INPUT</span><span className="tp-arrow">›</span><span>SOURCE</span></div>
-
-            {/* SOUND SOURCE */}
-            <div className="tp-field">
-              <div className="tp-silkscreen">SOUND SOURCE</div>
+            {/* BLACK CONTROL STRIP: PC SOUND / MIC / UPLOAD */}
+            <div className="tp-control-strip">
+              <div className="tp-strip-label">SOURCE</div>
               <div className="tp-source-row">
 
-                {/* BIG ROUND REC BUTTON */}
-                <div className="tp-source-btn-wrap">
+                {/* BIG RED PC SOUND KEY — the only record button */}
+                <div className="tp-source-btn-wrap tp-source-btn-wrap--rec">
                   <button
                     type="button"
-                    className={`tp-rec-key ${soundSource === 'record' ? 'tp-rec-key--active' : ''}`}
-                    onClick={() => handleSourceChange('record')}
+                    className={`tp-rec-key ${soundSource === 'record' ? 'tp-rec-key--active' : ''} ${isRecording ? 'tp-rec-key--recording' : ''}`}
+                    onClick={handleRecKey}
                     disabled={!isPowered || printing}
-                    aria-label="Record from microphone"
+                    aria-label={isRecording ? 'Stop recording PC sound' : 'Record PC sound'}
                   >
                     <span className={`tp-rec-led ${isRecording ? 'tp-rec-led--on' : ''}`} aria-hidden="true" />
+                    <span className="tp-rec-key__label">PC SOUND</span>
                   </button>
-                  <span className="tp-silkscreen tp-silkscreen--center">MIC</span>
+                  <span className="tp-key-caption">{isRecording ? 'STOP' : 'RECORD'}</span>
                 </div>
 
-                {/* CHUNKY UPLOAD KEY */}
+                {/* MIC SLIDE SWITCH */}
+                {soundSource === 'record' && (
+                  <div className="tp-source-btn-wrap">
+                    <button
+                      type="button"
+                      className={`tp-mic-switch ${micOn ? 'tp-mic-switch--on' : ''}`}
+                      onClick={handleMicToggle}
+                      disabled={!isPowered || printing}
+                      aria-pressed={micOn}
+                      aria-label={micOn ? 'Mic ON — click to disable' : 'Mic OFF — click to enable'}
+                    >
+                      <span className="tp-mic-switch__track">
+                        <span className="tp-mic-switch__thumb" />
+                      </span>
+                      <span className={`tp-mic-switch__led ${micOn ? 'tp-mic-switch__led--on' : ''}`} aria-hidden="true" />
+                    </button>
+                    <span className="tp-key-caption">
+                      MIC {micOn ? 'ON' : 'OFF'}
+                    </span>
+                  </div>
+                )}
+
+                {/* UPLOAD KEY — opens the file picker directly */}
                 <div className="tp-source-btn-wrap">
                   <button
                     type="button"
                     className={`tp-upload-key ${soundSource === 'upload' ? 'tp-upload-key--active' : ''}`}
-                    onClick={() => handleSourceChange('upload')}
+                    onClick={handleUploadKey}
                     disabled={!isPowered || printing}
                     aria-label="Upload audio file"
                   >
                     <span className="tp-upload-key__icon" aria-hidden="true">▲</span>
-                    <span className="tp-upload-key__label">FILE</span>
+                    <span className="tp-upload-key__label">UPLOAD</span>
                   </button>
-                  <span className="tp-silkscreen tp-silkscreen--center">UPLOAD</span>
+                  <span className="tp-key-caption">LOAD FILE</span>
                 </div>
 
               </div>
-            </div>
 
-            <div className="tp-separator"><span>SOURCE</span><span className="tp-arrow">›</span><span>LEVEL</span></div>
+              <input
+                ref={fileInputRef}
+                className="tp-file-input"
+                type="file"
+                accept=".mp3,.wav,.ogg,.m4a,audio/*"
+                disabled={!isPowered || printing}
+                onChange={handleUpload}
+                tabIndex={-1}
+                aria-hidden="true"
+              />
 
-            {/* RECORD CONTROLS + VERTICAL VU */}
-            {soundSource === 'record' && (
-              <div className="tp-rec-panel">
-                <div className="tp-rec-panel__controls">
+              {/* Hint under the keys */}
+              {soundSource === 'record' && !isRecording && !audioBlob && (
+                <div className="tp-hint tp-hint--source">
+                  PC sound = a tab playing music. Turn MIC on to add your voice.
+                </div>
+              )}
+
+              {/* Mic-only fallback offer after a silent share */}
+              {soundSource === 'record' && micOnlyOffer && !isRecording && (
+                <div className="tp-mic-offer" role="status">
+                  <span className="tp-mic-offer__text">No PC audio. Record mic only?</span>
                   <button
                     type="button"
-                    className={`tp-rec-action ${isRecording ? 'tp-rec-action--stop' : ''}`}
-                    onClick={isRecording ? stopRecording : startRecording}
+                    className="tp-small-key"
+                    onClick={startMicOnlyRecording}
                     disabled={!isPowered || printing}
                   >
-                    {isRecording ? '■' : '●'}
+                    MIC ONLY
                   </button>
-                  <span className="tp-rec-timer">{formatTime(recordSeconds)}<br /><span className="tp-silkscreen" style={{fontSize:'9px'}}>/ 0:30</span></span>
-                  {audioBlob && !isRecording && (
-                    <div className="tp-rec-btns">
-                      <button type="button" className="tp-small-key" onClick={previewAudio} disabled={!isPowered || printing}>▶</button>
-                      <button type="button" className="tp-small-key" onClick={startRecording} disabled={!isPowered || printing}>↺</button>
-                    </div>
-                  )}
                 </div>
-                {/* Vertical LED bar meter */}
-                <div className="tp-vu" aria-hidden="true">
-                  {Array.from({length: 12}, (_,i) => {
-                    const threshold = ((11 - i) / 12) * 100;
-                    const on = level > threshold;
-                    return (
-                      <span key={i} className={[
-                        'tp-vu__seg',
-                        on ? 'tp-vu__seg--on' : '',
-                        i < 2 ? 'tp-vu__seg--red' : i < 4 ? 'tp-vu__seg--yellow' : 'tp-vu__seg--green',
-                      ].join(' ')} />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* UPLOAD CONTROLS */}
-            {soundSource === 'upload' && (
-              <div className="tp-upload-panel">
-                <input
-                  className="tp-file-input"
-                  type="file"
-                  accept=".mp3,.wav,.ogg,.m4a,audio/*"
-                  disabled={!isPowered || printing}
-                  onChange={handleUpload}
-                />
-                {audioName && <div className="tp-file-name">↳ {audioName}</div>}
-                {audioBlob && (
-                  <button type="button" className="tp-small-key" onClick={previewAudio} disabled={!isPowered || printing}>▶ PREVIEW</button>
-                )}
-              </div>
-            )}
-
-            <div className="tp-separator"><span>LEVEL</span><span className="tp-arrow">›</span><span>OUTPUT</span></div>
-
-            {/* CORRUPTION KNOB */}
-            <div className="tp-field tp-field--row">
-              <div className="tp-knob-wrap">
-                <div className="tp-silkscreen">CORRUPTION</div>
-                <div
-                  className="tp-knob"
-                  role="slider"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={corruption}
-                  aria-label="Corruption level"
-                >
-                  {/* tick marks */}
-                  {Array.from({length: 11}, (_,i) => (
-                    <span
-                      key={i}
-                      className="tp-knob__tick"
-                      style={{ '--tick-i': i, '--tick-total': 10 }}
-                      aria-hidden="true"
-                    />
-                  ))}
-                  {/* notch — rotates with value */}
-                  <div
-                    className="tp-knob__face"
-                    style={{ transform: `rotate(${-135 + (corruption / 100) * 270}deg)` }}
-                    onClick={() => {/* click handled via +/- buttons */}}
-                    aria-hidden="true"
+            {/* 3-POSITION TAPE WEAR SWITCH */}
+            <div className="tp-field">
+              <div className="tp-silkscreen">TAPE WEAR</div>
+              <div
+                className="tp-wear-switch"
+                role="group"
+                aria-label="Corruption level"
+                style={{ '--wear-pos': wearIndex }}
+              >
+                <span className="tp-wear-switch__thumb" aria-hidden="true" />
+                {WEAR_POSITIONS.map((pos, i) => (
+                  <button
+                    key={pos.label}
+                    type="button"
+                    className={`tp-wear-switch__pos ${wearIndex === i ? 'tp-wear-switch__pos--active' : ''}`}
+                    onClick={() => isPowered && !printing && setCorruption(pos.value)}
+                    disabled={!isPowered || printing}
+                    aria-pressed={wearIndex === i}
                   >
-                    <span className="tp-knob__notch" />
-                  </div>
-                  {/* +/- buttons for accessibility */}
-                  <button className="tp-knob__minus" onClick={() => isPowered && !printing && setCorruption(c => Math.max(0, c - 5))} disabled={!isPowered || printing} aria-label="Decrease corruption" tabIndex={-1}>−</button>
-                  <button className="tp-knob__plus"  onClick={() => isPowered && !printing && setCorruption(c => Math.min(100, c + 5))} disabled={!isPowered || printing} aria-label="Increase corruption" tabIndex={-1}>+</button>
-                </div>
-              </div>
-              <div className="tp-corruption-readout">
-                <span className="tp-vfd-mini">{String(corruption).padStart(3,'0')}</span>
-                <span className="tp-silkscreen" style={{fontSize:'9px'}}>%</span>
+                    {pos.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -666,7 +976,6 @@ export default function TapePressPanel({
             handleReceivePrint={handleReceivePrint}
             printing={printing}
             printMsg={printMsg}
-            ghostError={ghostError}
           />
         )}
       </div>
@@ -701,7 +1010,6 @@ function ShareTab({
   handleReceivePrint,
   printing,
   printMsg,
-  ghostError,
 }) {
   // Track whether the printer-slot animation is playing
   const [ejecting, setEjecting] = useState(false);
