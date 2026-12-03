@@ -140,7 +140,12 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* Visible so the ghost's speech bubble can extend past the deck edge.
+     The deck body clips its own content. */
+  overflow: visible;
+  /* Sit above the Tape Press and shelf so ghost comments never hide behind them */
+  position: relative;
+  z-index: 30;
 }
 
 /* Right panel — tape press */

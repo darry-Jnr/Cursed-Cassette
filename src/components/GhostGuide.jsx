@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GHOST_FALLBACKS, SITUATION_STYLE, getFallbackLine } from '../data/ghostMessages';
+import { GHOST_FALLBACKS, LOCAL_SITUATIONS, SITUATION_STYLE, getFallbackLine } from '../data/ghostMessages';
 import './GhostGuide.css';
 
 const SITUATIONS = {
@@ -192,6 +192,11 @@ export default function GhostGuide({
       showLine(situation, 'That code is cursed. Try another.');
       return;
     }
+    // Reactions to user actions: instant, local lines, no network call.
+    if (LOCAL_SITUATIONS.has(situation)) {
+      showLine(situation, getFallbackLine(situation).text);
+      return;
+    }
     // Wait for AI; fallback resolves fast on timeout/error/invalid response.
     fetchGhostLine(situation).then((line) => {
       if (requestIdRef.current !== reqId) return;
@@ -366,7 +371,8 @@ export default function GhostGuide({
   const bubbleClasses = [
     'ghost-guide__bubble',
     ...bubbleStyle.split(/\s+/).filter(Boolean).map((s) => `ghost-guide__bubble--${s}`),
-    (phase === 'to-power' || phase === 'at-power') ? 'ghost-guide__bubble--left' : '',
+    // The ghost lives at the right edge of the deck, so the bubble always opens to the left.
+    'ghost-guide__bubble--left',
     bubbleBelow ? 'ghost-guide__bubble--below' : '',
   ].join(' ');
 

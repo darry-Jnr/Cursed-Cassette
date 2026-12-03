@@ -4,7 +4,7 @@
   left: 0;
   width: 28px;
   height: 28px;
-  z-index: 50;
+  z-index: 900;
   pointer-events: none;
   transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
   will-change: transform;

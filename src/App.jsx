@@ -43,9 +43,29 @@ function App() {
     setDeckWakeSignal((n) => n + 1)
   }, [])
 
+  const sayGhost = useCallback((situation) => {
+    setGhostEvent({ id: Date.now() + Math.random(), situation })
+  }, [])
+
   const handleCreateTape = useCallback((tape) => {
     setCustomTapes((prev) => upsertCustomTape(prev, tape))
-  }, [])
+    sayGhost('tape_printed')
+  }, [sayGhost])
+
+  const handleEject = useCallback(() => {
+    sayGhost(engine.isPlaying ? 'eject_midsong' : 'tape_ejected')
+    engine.eject()
+  }, [engine, sayGhost])
+
+  const handleFlipSide = useCallback(() => {
+    engine.flipSide()
+    sayGhost('side_flipped')
+  }, [engine, sayGhost])
+
+  const handleHauntedToggle = useCallback(() => {
+    sayGhost(engine.isHaunted ? 'haunted_off' : 'haunted_on')
+    engine.toggleHaunted()
+  }, [engine, sayGhost])
 
   const handleImportTape = useCallback((tape) => {
     setCustomTapes((prev) => upsertCustomTape(prev, tape))
@@ -95,9 +115,9 @@ function App() {
               onStop={engine.stop}
               onRewind={engine.rewind}
               onFastForward={engine.fastForward}
-              onFlipSide={engine.flipSide}
-              onEject={engine.eject}
-              onHauntedToggle={engine.toggleHaunted}
+              onFlipSide={handleFlipSide}
+              onEject={handleEject}
+              onHauntedToggle={handleHauntedToggle}
               onPowerChange={setDeckPowered}
               wakeSignal={deckWakeSignal}
               ghostEvent={ghostEvent}

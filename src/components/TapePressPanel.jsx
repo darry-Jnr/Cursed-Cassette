@@ -297,6 +297,7 @@ export default function TapePressPanel({
 
     micOnRef.current = true;
     setMicOn(true);
+    onGhostMessage?.({ situation: 'mic_on' });
     if (isRecording) {
       connectMicSource();
       setMicGain(1);
@@ -349,6 +350,7 @@ export default function TapePressPanel({
     recordStartRef.current = Date.now();
     setRecordSeconds(0);
     setIsRecording(true);
+    onGhostMessage?.({ situation: 'rec_start' });
     rec.start(250);
 
     recordTimerRef.current = setInterval(() => {
