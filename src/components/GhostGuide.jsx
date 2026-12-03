@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GHOST_FALLBACKS, LOCAL_SITUATIONS, SITUATION_STYLE, getFallbackLine } from '../data/ghostMessages';
+import { GHOST_FALLBACKS, SITUATION_STYLE, getFallbackLine } from '../data/ghostMessages';
 import './GhostGuide.css';
 
 const SITUATIONS = {
@@ -13,40 +13,6 @@ const SITUATIONS = {
 
 function stripHtml(text) {
   return String(text).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function wordCount(text) {
-  const t = text.trim();
-  if (!t) return 0;
-  return t.split(/\s+/).length;
-}
-
-async function fetchGhostLine(situation, timeoutMs = 1500) {
-  const fallback = getFallbackLine(situation);
-  const fallbackText = typeof fallback === 'string' ? fallback : fallback?.text || 'Boo. Try again.';
-  if (typeof fetch !== 'function') return fallbackText;
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch('/api/ghost', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ situation }),
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!res.ok) return fallbackText;
-    const data = await res.json();
-    const raw = typeof data?.line === 'string' ? data.line : '';
-    let line = stripHtml(raw).replace(/^["'`]+|["'`]+$/g, '').trim();
-    if (!line || wordCount(line) < 2) return fallbackText;
-    if (wordCount(line) > 15) line = line.split(/\s+/).slice(0, 15).join(' ').replace(/[,:;-]+$/, '') + '.';
-    return line;
-  } catch {
-    clearTimeout(timer);
-    return fallbackText;
-  }
 }
 
 function getSituationStyle(situation) {
@@ -187,21 +153,8 @@ export default function GhostGuide({
   }, [revealText]);
 
   const requestLine = useCallback((situation) => {
-    const reqId = ++requestIdRef.current;
-    if (situation === SITUATIONS.BAD_CODE) {
-      showLine(situation, 'That code is cursed. Try another.');
-      return;
-    }
-    // Reactions to user actions: instant, local lines, no network call.
-    if (LOCAL_SITUATIONS.has(situation)) {
-      showLine(situation, getFallbackLine(situation).text);
-      return;
-    }
-    // Wait for AI; fallback resolves fast on timeout/error/invalid response.
-    fetchGhostLine(situation).then((line) => {
-      if (requestIdRef.current !== reqId) return;
-      showLine(situation, line);
-    });
+    requestIdRef.current += 1;
+    showLine(situation, getFallbackLine(situation).text);
   }, [showLine]);
 
   const showWakeHint = useCallback(() => {

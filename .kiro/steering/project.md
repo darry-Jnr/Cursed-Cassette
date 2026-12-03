@@ -30,7 +30,7 @@ This is a Kiroween 2026 hackathon submission. The app is a haunted retro 1980s c
 
 ## What NOT to Do
 - Do not add Three.js, Spline, or any WebGL library
-- Do not add a backend or database — the app is static. The only server code is the optional `/api/ghost` function, and the ghost works without it. User data stays in localStorage and IndexedDB
+- Do not add a backend, serverless function, API key or database. The app is fully static. User data stays in localStorage and IndexedDB
 - Do not add user authentication
 - Do not add mobile-specific layouts (desktop-first for the demo)
 - Do not remove the /.kiro directory or add it to .gitignore

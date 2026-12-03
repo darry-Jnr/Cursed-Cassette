@@ -87,6 +87,7 @@ export default function TapePressPanel({
   const wearIndex = corruption >= 60 ? 2 : corruption >= 15 ? 1 : 0;
 
   const ghostError = (text) => onGhostMessage?.({ text, style: 'shout' });
+  const ghostSay = (situation) => onGhostMessage?.({ situation });
 
   const later = (fn, ms) => {
     const id = setTimeout(fn, ms);
@@ -127,7 +128,7 @@ export default function TapePressPanel({
     } catch {
       previewRef.current = null;
       setPreviewing(false);
-      ghostError('Could not play that preview. Try another file.');
+      ghostSay('press_preview_failed');
     }
   };
 
@@ -201,7 +202,7 @@ export default function TapePressPanel({
       setDuration(decoded.duration);
       if (!title.trim()) setTitle(titleFromFileName(picked.name));
     } catch {
-      ghostError('Could not read that audio file. Try another one.');
+      ghostSay('press_read_failed');
     } finally {
       setReading(false);
     }
@@ -214,13 +215,13 @@ export default function TapePressPanel({
 
   const handlePublish = async () => {
     if (!isPowered || busy) return;
-    if (!file) { ghostError('Pick a song first. Hit UPLOAD.'); return; }
-    if (!cleanTitle) { ghostError('Name the song first. Tapes need titles.'); return; }
+    if (!file) { ghostSay('press_no_file'); return; }
+    if (!cleanTitle) { ghostSay('press_no_title'); return; }
     if (!isValidArtistName(cleanArtist)) {
-      ghostError('Artist name needs 3 to 24 letters, numbers or underscores.');
+      ghostSay('press_bad_name');
       return;
     }
-    if (!rights) { ghostError('Tick the box. Only share music you made or have the rights to.'); return; }
+    if (!rights) { ghostSay('press_no_rights'); return; }
 
     setPrinting(true);
     setJustPublished(false);
@@ -279,7 +280,7 @@ export default function TapePressPanel({
       clearSong();
     } catch (err) {
       if (audioId) await deleteAudioBlob(audioId).catch(() => {});
-      ghostError(err?.message || 'Could not press that tape. Try again.');
+      if (err?.message) ghostError(err.message); else ghostSay('press_failed');
       setPrinting(false);
       setPrintMsg('');
     }

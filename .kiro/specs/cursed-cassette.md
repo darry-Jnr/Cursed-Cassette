@@ -14,7 +14,7 @@ Related specs:
 - React 19 + Vite 8
 - Tone.js 15 (all audio, effects)
 - Plain CSS + SVG (no WebGL, no 3D library)
-- Static app on Vercel. The only server code is the optional `/api/ghost` function (needs `GROQ_API_KEY`; the ghost has built-in fallback lines)
+- Fully static app on Vercel. No server code, no API keys
 
 ## Components
 

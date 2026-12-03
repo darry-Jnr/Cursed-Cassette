@@ -49,10 +49,12 @@
   left: 32px;
   bottom: 32px;
   top: auto;
-  max-width: 240px;
+  width: max-content;
+  max-width: 260px;
   padding: 6px 10px;
   border-radius: 8px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
   pointer-events: none;
   z-index: 2;
 }
