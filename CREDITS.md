@@ -2,9 +2,9 @@
 
 ## Music
 
-The nine songs in `public/tracks/` were downloaded as free-to-use music. Their file names follow
-Pixabay's naming pattern (`artist-title-id.mp3`), so Pixabay Music is the likely source.
-**Please confirm each song's page and license before publishing**, and add the URL in the last column.
+The nine songs in `public/tracks/` were downloaded from [Pixabay Music](https://pixabay.com/music/)
+under the [Pixabay Content License](https://pixabay.com/service/license-summary/). The number at the
+end of each original file name is the track's Pixabay ID. Add each track's page URL in the last column.
 
 Song titles are taken from the file names, because the MP3s carry no tags.
 
