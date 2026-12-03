@@ -1,4 +1,10 @@
-# Cursed Cassette
+<p align="center">
+  <img src="docs/banner.svg" alt="Cursed Cassette: haunted mixtapes from beyond the grave" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://mixtapex.vercel.app/"><b>▶ PLAY IT LIVE</b></a>
+</p>
 
 A haunted 1980s cassette mixtape player built for the Kiroween 2026 hackathon (Costume Contest category). Built with Kiro: specs, steering docs and hooks are in [`.kiro/`](.kiro).
 
