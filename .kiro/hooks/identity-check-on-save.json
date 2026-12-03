@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Cursed Cassette identity check",
+      "trigger": "PostFileSave",
+      "description": "After saving a component, hook or stylesheet, re-check the project's non-negotiable rules.",
+      "matcher": "src/(components|hooks)/.*\\.(jsx|js|css)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source file was just saved. Check only what applies to it, and report problems briefly. Do not refactor.\n1. CassetteTape.jsx: reels must still be SVG circles with spokes and a spin animation; the 3D edge polygons (top and side) and the ribbon path must still exist.\n2. useAudioEngine.js: all audio must go through Tone.js (no HTMLAudioElement for playback). Haunted Mode must still use Tone.PitchShift and Tone.Vibrato.\n3. Any CSS: no colored glow behind cassettes, power-off state keeps the full layout visible (dark and disabled, never hidden), and prefers-reduced-motion is respected for new animations.\n4. Tape Press: one green accent, red only for record, no orange.\n5. .gitignore must never contain .kiro."
+      }
+    }
+  ]
+}

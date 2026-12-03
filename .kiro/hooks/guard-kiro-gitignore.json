@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard .kiro in .gitignore",
+      "trigger": "PostFileSave",
+      "description": "Hackathon rule: ignoring the .kiro directory can disqualify the submission. Warn if it ever appears in .gitignore.",
+      "matcher": "(^|/)\\.gitignore$",
+      "action": {
+        "type": "command",
+        "command": "if grep -nE '^[[:space:]]*/?\\.kiro' .gitignore; then echo \"WARNING: .kiro is listed in .gitignore. Remove it. The Kiroween rules require /.kiro in the repo.\" >&2; exit 2; fi; echo \".kiro is not ignored. OK.\"",
+        "timeout": 10
+      }
+    }
+  ]
+}

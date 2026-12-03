@@ -92,7 +92,8 @@ public/
   steering/
     project.md
   hooks/
-    post-save.md
+    identity-check-on-save.json
+    guard-kiro-gitignore.json
 ```
 
 ## Submission Checklist
