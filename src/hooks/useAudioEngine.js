@@ -7,7 +7,7 @@ import { getAudioBlob } from '../utils/audioStore';
 // Handles track loading, play/pause/stop/rewind/ff,
 // side flipping, progress tracking, and Haunted Mode effects.
 
-export function useAudioEngine() {
+export function useAudioEngine({ onLoadError } = {}) {
   // ── Playback state ──
   const [isPlaying, setIsPlaying]         = useState(false);
   const [isHaunted, setIsHaunted]         = useState(false);
@@ -18,6 +18,9 @@ export function useAudioEngine() {
   const [isLoading, setIsLoading]         = useState(false);
 
   // ── Tone.js refs ──
+  const onLoadErrorRef = useRef(onLoadError); // called when a song cannot be loaded
+  const loadFailedRef  = useRef(false); // true while the current song could not be loaded
+  const poweredRef     = useRef(false); // deck power, so idle hiss stays silent when off
   const playerRef      = useRef(null);  // Tone.Player
   const noiseRef       = useRef(null);  // Tone.Noise — cassette hiss
   const noiseGainRef   = useRef(null);  // Tone.Gain — hiss volume
@@ -41,6 +44,7 @@ export function useAudioEngine() {
   useEffect(() => { trackIndexRef.current = currentTrackIndex; }, [currentTrackIndex]);
   useEffect(() => { tapeRef.current = loadedTape; }, [loadedTape]);
   useEffect(() => { hauntedRef.current = isHaunted; }, [isHaunted]);
+  useEffect(() => { onLoadErrorRef.current = onLoadError; }, [onLoadError]);
 
   // ── Build the audio chain ──
   // Player → Lowpass → PitchShift → Vibrato(wow/flutter) → DropoutGain → Destination
@@ -160,6 +164,7 @@ export function useAudioEngine() {
     if (!track) return;
 
     setIsLoading(true);
+    loadFailedRef.current = false;
     try {
       await Tone.start(); // unlock AudioContext on first gesture
       if (track.audioId || tape?.isCustom) {
@@ -182,6 +187,10 @@ export function useAudioEngine() {
       applyCorruptionEffects(tape, false);
     } catch (err) {
       console.warn(`Could not load track`, err);
+      // The player may still hold the previous song. Never play it under this tape's name.
+      loadFailedRef.current = true;
+      try { player.stop(); } catch { /* ignore */ }
+      onLoadErrorRef.current?.();
       durationRef.current = track.duration || tape?.audioDuration || 12;
       offsetRef.current = 0;
       applyCorruptionEffects(tape, false);
@@ -218,6 +227,7 @@ export function useAudioEngine() {
     if (!player) return;
 
     await loadTrack(tape, side, idx);
+    if (loadFailedRef.current) return;
 
     try {
       await Tone.start();
@@ -282,7 +292,7 @@ export function useAudioEngine() {
     if (!tape || isPlaying) return;
 
     // If we have an offset (resumed), don't reload
-    if (offsetRef.current > 0 && playerRef.current?.loaded) {
+    if (offsetRef.current > 0 && playerRef.current?.loaded && !loadFailedRef.current) {
       await Tone.start();
       playerRef.current.playbackRate = hauntedRef.current ? 0.85 : 1;
       try {
@@ -309,7 +319,9 @@ export function useAudioEngine() {
       // Save position
       const elapsed = Tone.now() - startTimeRef.current;
       const rate    = hauntedRef.current ? 0.85 : 1;
-      offsetRef.current += elapsed * rate;
+      // The player loops, so keep the saved position inside the song
+      const dur = durationRef.current || Infinity;
+      offsetRef.current = (offsetRef.current + elapsed * rate) % dur;
       try { player.stop(); } catch { /* ignore */ }
     }
 
@@ -332,17 +344,33 @@ export function useAudioEngine() {
     applyCorruptionEffects(tapeRef.current, false);
   }, [applyCorruptionEffects, clearDropouts]);
 
+  // Restart playback from the saved offset without reloading the song
+  // (reloading would reset the position to 0).
+  function resumeAtOffset() {
+    const player = playerRef.current;
+    const tape = tapeRef.current;
+    if (!player || !tape || !player.loaded || loadFailedRef.current) return;
+    try {
+      player.playbackRate = hauntedRef.current ? 0.85 : 1;
+      player.start(Tone.now(), offsetRef.current);
+    } catch (err) {
+      console.warn('Resume error:', err);
+      return;
+    }
+    startTimeRef.current = Tone.now();
+    setIsPlaying(true);
+    startHiss(true);
+    applyCorruptionEffects(tape, true);
+    startProgressTracking();
+  }
+
   const rewind = useCallback(() => {
     const wasPlaying = isPlaying;
     pause();
     offsetRef.current = Math.max(0, offsetRef.current - 10); // -10 seconds
     setProgress(Math.max(0, offsetRef.current / durationRef.current));
-    if (wasPlaying) {
-      setTimeout(() => {
-        _playTrack(tapeRef.current, sideRef.current, trackIndexRef.current);
-      }, 50);
-    }
-  }, [isPlaying, pause]);
+    if (wasPlaying) setTimeout(resumeAtOffset, 50);
+  }, [isPlaying, pause, resumeAtOffset]);
 
   const fastForward = useCallback(() => {
     const wasPlaying = isPlaying;
@@ -350,12 +378,24 @@ export function useAudioEngine() {
     const dur = durationRef.current;
     offsetRef.current = Math.min(dur - 1, offsetRef.current + 10); // +10 seconds
     setProgress(Math.min(1, offsetRef.current / dur));
-    if (wasPlaying) {
-      setTimeout(() => {
-        _playTrack(tapeRef.current, sideRef.current, trackIndexRef.current);
-      }, 50);
-    }
-  }, [isPlaying, pause]);
+    if (wasPlaying) setTimeout(resumeAtOffset, 50);
+  }, [isPlaying, pause, resumeAtOffset]);
+
+  // Deck power: the idle hiss must go silent when the deck is off
+  const setPowered = useCallback((on) => {
+    poweredRef.current = on;
+    const noise = noiseRef.current;
+    const noiseGain = noiseGainRef.current;
+    if (!noise || !noiseGain) return;
+    try {
+      if (!on) {
+        noiseGain.gain.rampTo(0, 0.2);
+      } else if (tapeRef.current) {
+        noiseGain.gain.rampTo(0.004, 0.3);
+        if (noise.state !== 'started') noise.start();
+      }
+    } catch { /* ignore */ }
+  }, []);
 
   const flipSide = useCallback(() => {
     cancelAnimationFrame(progressRef.current);
@@ -420,6 +460,7 @@ export function useAudioEngine() {
     side,
     currentTrackIndex,
     // Actions
+    setPowered,
     loadTape,
     play,
     pause,

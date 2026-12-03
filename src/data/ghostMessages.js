@@ -150,8 +150,16 @@ GHOST_FALLBACKS.tape_published = [
   { text: "Live in the crate. Hit OPEN to see it.", style: "label" },
 ];
 
+GHOST_FALLBACKS.audio_missing = [
+  { text: "This tape is blank. The song went missing. Eject it.", style: "shout" },
+  { text: "No sound on this one. Eject and try another tape.", style: "shout" },
+  { text: "The audio is gone. Eject, then pick a different tape.", style: "shout" },
+  { text: "Silent tape. Maybe it was made on another device. Eject it.", style: "shout" },
+];
+
 // Situations handled entirely on the client (not allowed by /api/ghost).
 export const LOCAL_SITUATIONS = new Set([
+  'audio_missing',
   'tape_published',
   'underground_add',
   'haunted_on',
@@ -162,6 +170,7 @@ export const LOCAL_SITUATIONS = new Set([
 ]);
 
 export const SITUATION_STYLE = {
+  audio_missing: 'shout',
   tape_published: 'label',
   underground_add: 'label',
   power_off_click: 'label',

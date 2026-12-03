@@ -12,7 +12,8 @@ import { preloadUiSounds } from './utils/uiSounds'
 import './App.css'
 
 function App() {
-  const engine = useAudioEngine()
+  const sayGhostRef = useRef(null)
+  const engine = useAudioEngine({ onLoadError: () => sayGhostRef.current?.('audio_missing') })
   const [deckPowered, setDeckPowered] = useState(false)
   const [deckWakeSignal, setDeckWakeSignal] = useState(0)
   const [customTapes, setCustomTapes] = useState(() => loadCustomTapes())
@@ -56,6 +57,10 @@ function App() {
   const sayGhost = useCallback((situation) => {
     setGhostEvent({ id: Date.now() + Math.random(), situation })
   }, [])
+
+  useEffect(() => {
+    sayGhostRef.current = sayGhost
+  }, [sayGhost])
 
   const handleCreateTape = useCallback((tape) => {
     setCustomTapes((prev) => upsertCustomTape(prev, tape))
@@ -103,14 +108,16 @@ function App() {
     }
   }, [deckPowered, triggerDeckWake])
 
+  const setEnginePowered = engine.setPowered
   const handlePowerChange = useCallback((on) => {
     setDeckPowered(on)
+    setEnginePowered(on)
     if (on && pendingTapeRef.current) {
       const tape = pendingTapeRef.current
       pendingTapeRef.current = null
       loadTapeRef.current(tape)
     }
-  }, [])
+  }, [setEnginePowered])
 
   const handleGhostMessage = useCallback((msg) => {
     setGhostEvent({ id: Date.now() + Math.random(), ...msg })
