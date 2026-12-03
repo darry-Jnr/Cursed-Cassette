@@ -6,7 +6,8 @@ A haunted 1980s cassette mixtape player built for the Kiroween 2026 hackathon.
 - Cassette shelf with 5 pre-loaded spooky tapes
 - Retro cassette deck with animated reels, VU meter, LCD ticker
 - Haunted Mode — pitch warble, vibrato, green tint
-- Tape Press — record PC audio, upload files, create and share custom tapes
+- Tape Press — record PC audio, upload files, create and publish custom tapes
+- The Underground — a local mixtape exchange: publish your tapes, browse sample tapes and creators, load any tape on the deck. Everything is stored in your browser (no accounts, no server)
 - Ghost Guide — contextual ghost messages for every error and interaction
 
 ## Recording

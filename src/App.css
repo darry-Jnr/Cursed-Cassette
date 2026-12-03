@@ -259,3 +259,57 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── THE UNDERGROUND entry button (header) ── */
+.app-underground-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(16px, 1.5vw, 20px);
+  letter-spacing: 5px;
+  line-height: 1;
+  color: #ff6b00;
+  background: linear-gradient(180deg, #17171a 0%, #0d0d0f 100%);
+  border: 1px solid #8a3a00;
+  border-bottom: 3px solid #3a1800;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease, border-color 0.15s ease;
+}
+
+.app-underground-btn:hover {
+  transform: translateY(-2px);
+  color: #ffa050;
+  border-color: #cc5500;
+}
+
+.app-underground-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+
+.app-underground-btn:focus-visible {
+  outline: 2px solid #ff6b00;
+  outline-offset: 3px;
+}
+
+.app-underground-btn__n {
+  min-width: 1.8em;
+  padding: 2px 6px;
+  font-family: 'VT323', monospace;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-align: center;
+  color: #1a1208;
+  background: #cc5500;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-underground-btn { transition: none; }
+  .app-underground-btn:hover,
+  .app-underground-btn:active { transform: none; }
+}

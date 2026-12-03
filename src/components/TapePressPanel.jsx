@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { encodeTape, decodeTape } from '../utils/tapeCodec.js';
+import { decodeTape } from '../utils/tapeCodec.js';
 import { createCustomTape } from '../utils/customTapes.js';
 import { putAudioBlob } from '../utils/audioStore.js';
 import { validateUploadFile, validateRecordingDuration, MAX_RECORD_SECONDS } from '../utils/audioValidation.js';
@@ -28,6 +28,8 @@ const WEAR_POSITIONS = [
   { label: 'CURSED', value: 80 },
 ];
 
+const EMPTY_SET = new Set();
+
 export default function TapePressPanel({
   isPowered = false,
   customTapes = [],
@@ -35,6 +37,10 @@ export default function TapePressPanel({
   onImportTape,
   onBlockedAction,
   onGhostMessage,
+  onPublishTape,
+  onOpenUnderground,
+  publishedSourceIds = EMPTY_SET,
+  profileName = '',
 }) {
   const [tab, setTab] = useState('create');
 
@@ -59,9 +65,7 @@ export default function TapePressPanel({
 
   // SHARE state
   const [shareTapeId, setShareTapeId] = useState('');
-  const [shareCode, setShareCode] = useState('');
   const [receiveCode, setReceiveCode] = useState('');
-  const [copied, setCopied] = useState(false);
 
   const mediaRecorderRef = useRef(null);
   const mediaStreamRef = useRef(null);
@@ -636,36 +640,16 @@ export default function TapePressPanel({
     }
   };
 
-  const handleShare = async () => {
+  // Publish the selected tape to The Underground (the app confirms through the ghost)
+  const handlePublish = () => {
     if (!isPowered) return;
     const tape = selectedShareTape;
     if (!tape) {
-      ghostError('No custom tape to share yet.');
+      ghostError('Nothing to publish yet. Make a tape in CREATE first.');
       return;
     }
-    const code = encodeTape({
-      title: tape.title,
-      memory: tape.note ?? tape.memory ?? '',
-      style: tape.style,
-      corruption: tape.corruption,
-    });
-    if (!code) {
-      ghostError('Could not forge share code.');
-      return;
-    }
-    setShareCode(code);
-    setCopied(false);
-  };
-
-  const handleCopy = async () => {
-    if (!shareCode) return;
-    try {
-      await navigator.clipboard.writeText(shareCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
-    } catch {
-      ghostError('Copy failed. Curse the clipboard.');
-    }
+    const res = onPublishTape?.(tape);
+    if (!res?.ok) ghostError(res?.errors?.[0] || 'Could not publish. Try again.');
   };
 
   const handleReceivePrint = async () => {
@@ -968,11 +952,11 @@ export default function TapePressPanel({
             customOptions={customOptions}
             selectedShareTape={selectedShareTape}
             shareTapeId={shareTapeId}
-            setShareTapeId={id => { setShareTapeId(id); setShareCode(''); setCopied(false); }}
-            shareCode={shareCode}
-            copied={copied}
-            handleShare={handleShare}
-            handleCopy={handleCopy}
+            setShareTapeId={setShareTapeId}
+            isPublished={!!selectedShareTape && publishedSourceIds.has(selectedShareTape.id)}
+            profileName={profileName}
+            handlePublish={handlePublish}
+            onOpenUnderground={onOpenUnderground}
             receiveCode={receiveCode}
             setReceiveCode={setReceiveCode}
             handleReceivePrint={handleReceivePrint}
@@ -1003,10 +987,10 @@ function ShareTab({
   selectedShareTape,
   shareTapeId,
   setShareTapeId,
-  shareCode,
-  copied,
-  handleShare,
-  handleCopy,
+  isPublished,
+  profileName,
+  handlePublish,
+  onOpenUnderground,
   receiveCode,
   setReceiveCode,
   handleReceivePrint,
@@ -1043,7 +1027,7 @@ function ShareTab({
     <div className="tape-press__section share-tab">
 
       {/* ── SEND SECTION ── */}
-      <div className="share-tab__section-head">SEND A TAPE</div>
+      <div className="share-tab__section-head">PUBLISH A TAPE</div>
 
       <label className="tape-press__label">MY CUSTOM TAPE</label>
 
@@ -1071,36 +1055,35 @@ function ShareTab({
         <div className="tape-press__hint">Make a tape in CREATE first.</div>
       )}
 
-      {/* SHARE button — disabled until a tape is picked */}
+      {/* PUBLISH button: disabled until a tape is picked */}
       <button
         type="button"
         className="tape-press__print-btn"
-        onClick={handleShare}
+        onClick={handlePublish}
         disabled={!isPowered || !hasSelectedTape}
-        aria-label="Generate share code"
+        aria-label={isPublished ? 'Update this tape in The Underground' : 'Publish this tape to The Underground'}
       >
-        SHARE
+        {isPublished ? 'UPDATE LISTING' : 'PUBLISH'}
       </button>
 
-      {/* Label-printer code strip */}
+      {/* Status strip, same label-printer look as before */}
       <div className="share-tab__code-strip" aria-live="polite">
-        <div className="share-tab__code-strip-label">LABEL PRINTER OUTPUT</div>
+        <div className="share-tab__code-strip-label">THE UNDERGROUND</div>
         <div className="share-tab__code-strip-body">
-          {/* TODO: replace mock value with real encoded code */}
           <span className="share-tab__code-text">
-            {shareCode || '- - - - -'}
+            {isPublished ? `LIVE · @${profileName}` : '- - - - -'}
           </span>
           <button
             type="button"
             className="share-tab__copy-btn"
-            onClick={handleCopy}
-            disabled={!isPowered || !shareCode}
-            aria-label={copied ? 'Copied' : 'Copy code'}
+            onClick={onOpenUnderground}
+            disabled={!isPowered}
+            aria-label="Open The Underground"
           >
-            {copied ? 'COPIED!' : 'COPY'}
+            OPEN
           </button>
         </div>
-        <div className="share-tab__code-note">Shares the first 10 seconds.</div>
+        <div className="share-tab__code-note">Posting as @{profileName}. Shares the whole tape.</div>
       </div>
 
       {/* ── TAPE DIVIDER ── */}

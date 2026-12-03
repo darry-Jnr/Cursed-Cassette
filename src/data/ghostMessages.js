@@ -166,8 +166,18 @@ GHOST_FALLBACKS.mic_on = [
   { text: "Switch flipped. Your voice is going on tape.", style: "whisper" },
 ];
 
+GHOST_FALLBACKS.tape_published = [
+  { text: "It's in The Underground. Go find it.", style: "label" },
+  { text: "Published. The crate got heavier.", style: "label" },
+  { text: "Your tape is out there now. No take-backs.", style: "label" },
+  { text: "Listed. Strangers can hear it. Gulp.", style: "label" },
+  { text: "Dubbed and distributed. Check The Underground.", style: "label" },
+  { text: "Live in the crate. Hit OPEN to see it.", style: "label" },
+];
+
 // Situations handled entirely on the client (not allowed by /api/ghost).
 export const LOCAL_SITUATIONS = new Set([
+  'tape_published',
   'haunted_on',
   'haunted_off',
   'tape_ejected',
@@ -179,6 +189,7 @@ export const LOCAL_SITUATIONS = new Set([
 ]);
 
 export const SITUATION_STYLE = {
+  tape_published: 'label',
   power_off_click: 'label',
   power_on: 'whisper',
   tape_ready: 'ticker',

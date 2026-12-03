@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import TapeShelf from './components/TapeShelf'
 import CassetteDeck from './components/CassetteDeck'
 import TapePressPanel from './components/TapePressPanel'
+import Underground from './components/Underground'
 import { useAudioEngine } from './hooks/useAudioEngine'
+import { useUnderground } from './hooks/useUnderground'
 import { TAPES } from './data/tapes'
 import { loadCustomTapes, saveCustomTapes, upsertCustomTape } from './utils/customTapes'
 import { readTapeMemory, stopGhostVoice } from './utils/ghostVoice'
@@ -15,7 +17,15 @@ function App() {
   const [deckWakeSignal, setDeckWakeSignal] = useState(0)
   const [customTapes, setCustomTapes] = useState(() => loadCustomTapes())
   const [ghostEvent, setGhostEvent] = useState(null)
+  const [undergroundOpen, setUndergroundOpen] = useState(false)
+  const { listings, creators, publishedSourceIds, profile, publish, unpublish } = useUnderground()
   const lastVoiceTapeRef = useRef('')
+  const pendingTapeRef = useRef(null)
+  const loadTapeRef = useRef(engine.loadTape)
+
+  useEffect(() => {
+    loadTapeRef.current = engine.loadTape
+  })
 
   useEffect(() => {
     preloadUiSounds()
@@ -71,6 +81,37 @@ function App() {
     setCustomTapes((prev) => upsertCustomTape(prev, tape))
   }, [])
 
+  // ── THE UNDERGROUND ──
+  const openUnderground = useCallback(() => setUndergroundOpen(true), [])
+  const closeUnderground = useCallback(() => setUndergroundOpen(false), [])
+
+  const handlePublishTape = useCallback((tape) => {
+    const res = publish(tape)
+    if (res.ok) sayGhost('tape_published')
+    return res
+  }, [publish, sayGhost])
+
+  // Load someone's tape on the existing deck. If the deck is off, queue it and
+  // let the ghost point at POWER; it loads the moment the deck powers on.
+  const handleLoadFromUnderground = useCallback((tape) => {
+    setUndergroundOpen(false)
+    if (deckPowered) {
+      loadTapeRef.current(tape)
+    } else {
+      pendingTapeRef.current = tape
+      triggerDeckWake()
+    }
+  }, [deckPowered, triggerDeckWake])
+
+  const handlePowerChange = useCallback((on) => {
+    setDeckPowered(on)
+    if (on && pendingTapeRef.current) {
+      const tape = pendingTapeRef.current
+      pendingTapeRef.current = null
+      loadTapeRef.current(tape)
+    }
+  }, [])
+
   const handleGhostMessage = useCallback((msg) => {
     setGhostEvent({ id: Date.now() + Math.random(), ...msg })
   }, [])
@@ -86,6 +127,10 @@ function App() {
         <header className="app-header">
           <h1 className="app-title">CURSED CASSETTE</h1>
           <p className="app-subtitle">▶ haunted mixtapes from beyond the grave</p>
+          <button type="button" className="app-underground-btn" onClick={openUnderground}>
+            THE UNDERGROUND
+            <span className="app-underground-btn__n">{listings.length}</span>
+          </button>
         </header>
 
         <main className="app-main">
@@ -118,7 +163,7 @@ function App() {
               onFlipSide={handleFlipSide}
               onEject={handleEject}
               onHauntedToggle={handleHauntedToggle}
-              onPowerChange={setDeckPowered}
+              onPowerChange={handlePowerChange}
               wakeSignal={deckWakeSignal}
               ghostEvent={ghostEvent}
             />
@@ -132,10 +177,25 @@ function App() {
               onImportTape={handleImportTape}
               onBlockedAction={triggerDeckWake}
               onGhostMessage={handleGhostMessage}
+              onPublishTape={handlePublishTape}
+              onOpenUnderground={openUnderground}
+              publishedSourceIds={publishedSourceIds}
+              profileName={profile.name}
             />
           </aside>
         </main>
       </div>
+
+      {undergroundOpen && (
+        <Underground
+          listings={listings}
+          creators={creators}
+          profile={profile}
+          onClose={closeUnderground}
+          onLoadTape={handleLoadFromUnderground}
+          onUnpublish={unpublish}
+        />
+      )}
     </div>
   )
 }

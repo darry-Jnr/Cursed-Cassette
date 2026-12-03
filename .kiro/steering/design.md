@@ -48,10 +48,10 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - Power off: display goes dark, keys dim and are disabled, ghost-on-click behavior still applies
 
 ## Tape Press — SHARE Tab Layout (top to bottom)
-1. SEND A TAPE section header (green, Bebas Neue)
+1. PUBLISH A TAPE section header (green, Bebas Neue)
 2. Dropdown of user's custom tapes. Disabled with hint "Make a tape first" when empty.
-3. SHARE button — disabled until a tape is selected
-4. Label-printer strip (dark inset, green VT323 font): shows code or "- - - - -". COPY button inline. Note: "Shares the first 10 seconds."
+3. PUBLISH button (UPDATE LISTING when already published) — disabled until a tape is selected. Publishes to The Underground, replacing the old share-code flow
+4. Label-printer strip (dark inset, green VT323 font): shows "LIVE · @username" or "- - - - -". OPEN button inline opens The Underground. Note: "Posting as @username. Shares the whole tape."
 5. Tape-ribbon divider (two reel dots + ribbon strip)
 6. RECEIVE A TAPE section header
 7. Text input "Paste a code here"
@@ -96,6 +96,16 @@ Dark retro horror listening station. Feels like haunted vintage hardware, not a 
 - Title flicker: subtle opacity keyframe animation
 - RGB glitch: ::after pseudo on .app-root, animates every ~8s
 - Haunted mode: green tint on everything, stronger scanlines, cassette jitter
+
+## The Underground (mixtape exchange)
+- Spec: `.kiro/specs/the-underground.md`. Local-only (localStorage + IndexedDB), no backend, no sign-in. A default username is generated once
+- Full-screen overlay opened from the header button or the Tape Press OPEN key. Three screens: gallery, creator collection, single tape. Breadcrumb navigation, Esc and BACK TO DECK close it
+- Look: near-black room, burnt orange (`#cc5500` / `#ff6b00`) accents, paper J-cards for titles and notes, VT323 + Bebas Neue. This is the one screen where orange leads; the Tape Press stays teal-green
+- Cards: cassette cover (existing SVG art), title, `@creator` link, PLAY. Hover lifts and tilts slightly. No colored glow behind covers
+- Sample tapes are honestly labeled HOUSE TAPE and can never be unpublished. Own tapes are stamped YOURS
+- Playing always uses the existing deck and audio engine (LOAD ON DECK). If the deck is off, the tape is queued and the ghost points at POWER
+- No messaging, followers, likes, comments or recommendations
+- Respect `prefers-reduced-motion`; dialog semantics, focus returns to the opener
 
 ## Motion
 - All transitions: cubic-bezier(0.34, 1.56, 0.64, 1) for springy feel
