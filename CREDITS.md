@@ -11,7 +11,7 @@ Song titles are taken from the file names, because the MP3s carry no tags.
 | Song | Artist | File | Used on | Source page |
 |---|---|---|---|---|
 | Synth Pop | The_Mountain | `the-mountain-synth-pop.mp3` | Midnight Drive, side A | _add URL_ |
-| Pop Barcelona | VibeMode | `vibemode-pop-barcelona.mp3` | Midnight Drive, side B | _add URL_ |
+| Pop Barcelona | VibeMode | `vibemode-pop-barcelona.mp3` | Midnight Drive, side B | [Pixabay](https://pixabay.com/music/pop-pop-barcelona-545899/) |
 | Halloween Waltz | BombinSound | `bombinsound-halloween-waltz.mp3` | The Witching Hour, side A | _add URL_ |
 | Horror Music | KiraVale | `kiravale-horror-music.mp3` | The Witching Hour B, Ghost Static B | _add URL_ |
 | Phonk | Solarflex | `solarflex-phonk.mp3` | Ghost Static, side A | _add URL_ |
